@@ -171,7 +171,7 @@ const FunCursor = () => {
   }
 
   return (
-    <div className={`fun-cursor ${visible ? "is-visible" : "is-hidden"} mode-${mode} ${isClicking ? "is-clicking" : ""}`} aria-hidden="true">
+    <div className={`fun-cursor ${visible ? "is-visible" : "is-hidden"} mode-${mode} ${isClicking ? "is-clicking" : ""}`} aria-hidden="true" data-sr-skip>
       <div ref={ringRef} className="fun-cursor-ring" />
       <div ref={dotRef} className="fun-cursor-dot" />
       <div ref={labelRef} className="fun-cursor-label">
