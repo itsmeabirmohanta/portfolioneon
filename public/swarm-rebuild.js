@@ -89,7 +89,7 @@
   var sp0 = parseFloat(ds.speed);
   var cfg = {
     agents: clamp(parseInt(ds.agents, 10) || 14, 1, 16),
-    speed: (sp0 === 2 || sp0 === 4) ? sp0 : 1,
+    speed: (sp0 === 1 || sp0 === 4) ? sp0 : 2,
     line: clamp(parseFloat(ds.line) || 0.88, 0.2, 1.2),
     bg: safeColor(ds.bg, '#000'),
     accent: safeColor(ds.accent, '#3D8BFF')
@@ -311,7 +311,7 @@
     };
   }
 
-  function collect() {
+  function collect(rootEl) {
     var out = [];
     function walkKids(el, cur) {
       for (var n = el.firstChild; n; n = n.nextSibling) {
@@ -324,6 +324,7 @@
       if (SKIP_TAG[tag]) return;
       if (el.id && el.id.indexOf('sr-') === 0) return;
       if (el.hasAttribute('data-sr-skip') || el.hasAttribute('aria-live') || el.isContentEditable) return;
+      if (el.hasAttribute('data-sr-h') || el.classList.contains('sr-w')) return;
       var cs = win.getComputedStyle(el);
       if (cs.display === 'none') return;
       if (MEDIA_TAG[tag]) { out.push(newLayer('media', el, parent)); return; }
@@ -339,7 +340,11 @@
       }
       walkKids(el, cur);
     }
-    if (doc.body) walkKids(doc.body, null);
+    var target = rootEl || doc.body;
+    if (target) {
+      if (rootEl && rootEl !== doc.body) walk(rootEl, null);
+      else walkKids(target, null);
+    }
     return out;
   }
 
@@ -428,44 +433,72 @@
     return false;
   }
 
+  function isAppBusy() {
+    return !!doc.querySelector('[role="status"][aria-label*="loading" i], [aria-busy="true"]');
+  }
+
   function waitForApp(cb, fast) {
     if (fast) { win.requestAnimationFrame(function () { later(cb, 30); }); return; }
     var finished = false, quiet = false, loaded = doc.readyState === 'complete', fontsOk = false, qt = null, mo = null, cap = null;
     function fin() {
       if (finished) return;
       finished = true;
-      if (mo) mo.disconnect();
       clearTimeout(qt); clearTimeout(cap);
       cb();
     }
-    function maybe() { if (!finished && loaded && fontsOk && quiet && hasContent()) fin(); }
-    function arm() { quiet = false; clearTimeout(qt); qt = setTimeout(function () { quiet = true; maybe(); }, 300); }
+    function maybe() {
+      if (!finished && loaded && fontsOk && quiet && hasContent() && !isAppBusy()) fin();
+    }
+    function handleMutations(mutations) {
+      if (finished) {
+        if (S.phase === 'scan' || S.phase === 'build') {
+          for (var m = 0; m < mutations.length; m++) {
+            var added = mutations[m].addedNodes;
+            for (var a = 0; a < added.length; a++) {
+              if (added[a].nodeType === 1 && (!added[a].id || added[a].id.indexOf('sr-') !== 0)) {
+                collectAndHide(added[a]);
+              }
+            }
+          }
+        }
+        return;
+      }
+      quiet = false;
+      clearTimeout(qt);
+      qt = setTimeout(function () { quiet = true; maybe(); }, isAppBusy() ? 400 : 200);
+    }
     function fonts() {
       var done = false;
       function ok() { if (done) return; done = true; fontsOk = true; maybe(); }
       setTimeout(ok, 1200);
       try { if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(ok, ok); else ok(); } catch (e) { ok(); }
     }
-    cap = setTimeout(fin, 4000); // never wait longer than this
+    cap = setTimeout(fin, 3500); // never wait longer than this
     timers.push(cap);
     try {
-      mo = new MutationObserver(arm);
+      mo = new MutationObserver(handleMutations);
       mo.observe(doc.body, { childList: true, subtree: true, characterData: true });
+      offs.push(function () { mo.disconnect(); });
     } catch (e) { quiet = true; }
-    arm();
+    handleMutations([]);
     if (loaded) fonts();
     else win.addEventListener('load', function () { loaded = true; fonts(); maybe(); }, { once: true });
   }
 
-  function collectAndHide() {
-    if (S.dead || S.phase !== 'scan' || S.ready) return;
+  function collectAndHide(rootEl) {
+    if (S.dead) return;
     try {
-      var layers = collect();
+      var layers = collect(rootEl);
       fillStats(layers);
       var live = [];
       for (var i = 0; i < layers.length; i++) if (hideLayer(layers[i])) live.push(layers[i]);
-      S.layers = live;
+      if (rootEl && rootEl !== doc.body) {
+        S.layers = S.layers.concat(live);
+      } else {
+        S.layers = live;
+      }
       S.ready = true;
+      S.dirty = true;
       if (S.skipWanted) skip();
     } catch (err) { fail(err); }
   }
@@ -537,6 +570,25 @@
     for (var j = 0; j < S.layers.length; j++) if (S.layers[j].state !== 2) finishInstant(S.layers[j]);
   }
 
+  function reduceAgentsHalf() {
+    var keep = Math.ceil(agents.length / 2);
+    for (var i = keep; i < agents.length; i++) {
+      var a = agents[i];
+      if (!a.leaving && !a.dead) {
+        a.leaving = true;
+        a.leaveX = a.x < W / 2 ? -90 : W + 90;
+      }
+    }
+  }
+
+  function setDone() {
+    if (S.phase === 'done' || S.dead) return;
+    S.phase = 'done';
+    S.elapsed = Math.max(0, T - S.buildT0);
+    S.touring = false;
+    reduceAgentsHalf();
+  }
+
   function skip() {
     if (S.dead) return;
     if (S.phase === 'scan' && !S.ready) { S.skipWanted = true; return; }
@@ -544,14 +596,24 @@
     S.touring = false;
     finishEverything();
     if (S.phase === 'scan') endScan();
-    S.phase = 'done';
-    S.elapsed = Math.max(0, T - S.buildT0);
+    setDone();
   }
 
   function replay() {
     if (S.dead) return;
     if (S.phase === 'scan' && !S.ready) return;
     finishEverything();
+    for (var i = 0; i < agents.length; i++) {
+      agents[i].leaving = false;
+      agents[i].dead = false;
+      agents[i].e.style.display = '';
+      var side = Math.floor(Math.random() * 4);
+      if (side === 0) { agents[i].x = rnd(0, W); agents[i].y = -40; }
+      else if (side === 1) { agents[i].x = rnd(0, W); agents[i].y = H + 40; }
+      else if (side === 2) { agents[i].x = -40; agents[i].y = rnd(0, H); }
+      else { agents[i].x = W + 40; agents[i].y = rnd(0, H); }
+      agents[i].px = agents[i].x; agents[i].py = agents[i].y;
+    }
     els.agents.style.display = '';
     els.hud.style.display = '';
     startScan(true);
@@ -560,7 +622,10 @@
   function dismiss() {
     if (S.phase !== 'done') return;
     S.phase = 'leaving'; S.leaveT = T;
-    for (var i = 0; i < agents.length; i++) agents[i].leaveX = agents[i].x < W / 2 ? -90 : W + 90;
+    for (var i = 0; i < agents.length; i++) {
+      agents[i].leaving = true;
+      agents[i].leaveX = agents[i].x < W / 2 ? -90 : W + 90;
+    }
   }
 
   function setSpeed(n) { n = +n; if (n === 1 || n === 2 || n === 4) S.speed = n; }
@@ -577,7 +642,7 @@
       L = layers[i];
       if (L.state !== 0) continue;
       var e = L.kind === 'text' ? L.wrapper : L.el;
-      if (!e) { fin.push(L); continue; }
+      if (!e || !e.isConnected) { fin.push(L); continue; }
       r = e.getBoundingClientRect();
       L.l = r.left; L.t = r.top; L.w = r.width; L.h = r.height;
       var trig = r.top < lim;
@@ -739,17 +804,30 @@
   }
 
   /* ---------- free agents ---------- */
-  function updFree(a, dt, free) {
-    var n = agents.length;
+  function updFree(a, dt, free, activeList) {
+    if (a.leaving) {
+      glide(a, a.leaveX, a.y, 3.2, dt);
+      a.rmode = 1;
+      if (Math.abs(a.x - a.leaveX) < 15) {
+        a.e.style.display = 'none';
+        a.caret.style.display = 'none';
+        a.dead = true;
+      }
+      return;
+    }
+    var list = activeList || agents;
+    var n = list.length || 1;
+    var idx = list.indexOf(a);
+    if (idx < 0) idx = a.i;
     if (free) {
       if (T - mouse.lastMove < 0.35) {
-        var lag = 34 + (a.i % 5) * 11, spread = (((a.i * 37) % 60) - 30) * 0.9;
+        var lag = 34 + (idx % 5) * 11, spread = (((idx * 37) % 60) - 30) * 0.9;
         var tx = mouse.x - mouse.dx * lag + (-mouse.dy) * spread;
         var ty = mouse.y - mouse.dy * lag + mouse.dx * spread;
-        glide(a, tx, ty, 3.2 + (a.i % 4) * 0.9, dt);
+        glide(a, tx, ty, 3.2 + (idx % 4) * 0.9, dt);
         a.rmode = 1;
       } else {
-        var ang = TAU * a.i / n + T * 0.35, rad = Math.max(46, n * 4.4);
+        var ang = TAU * idx / n + T * 0.35, rad = Math.max(46, n * 4.4);
         glide(a, mouse.x + Math.cos(ang) * rad, mouse.y + Math.sin(ang) * rad, 5, dt);
         a.rmode = 2;
       }
@@ -771,6 +849,7 @@
   }
 
   function renderAgent(a, dt) {
+    if (a.dead) return;
     if (dt > 0.0001) {
       a.vx = a.vx * 0.6 + ((a.x - a.px) / dt) * 0.4;
       a.vy = a.vy * 0.6 + ((a.y - a.py) / dt) * 0.4;
@@ -911,10 +990,15 @@
       var anyTask = false;
       for (i = 0; i < agents.length; i++) if (agents[i].task) { anyTask = true; break; }
       var free = mouse.on && T - mouse.lastScroll > 0.5 && !anyTask && pendingCount() === 0;
+      var activeList = [];
+      for (i = 0; i < agents.length; i++) {
+        if (!agents[i].leaving && !agents[i].dead) activeList.push(agents[i]);
+      }
       for (i = 0; i < agents.length; i++) {
         a = agents[i];
+        if (a.dead) continue;
         if (a.task) { updTask(a, dt, act); if (a.task) working = true; }
-        else updFree(a, dt, free);
+        else updFree(a, dt, free, activeList);
       }
       if (ph === 'build') {
         if (S.touring) {
@@ -929,7 +1013,9 @@
         }
         var anyLeft = false;
         for (i = 0; i < agents.length; i++) if (agents[i].task) { anyLeft = true; break; }
-        if (S.doneCount >= S.layers.length && !anyLeft) { S.phase = 'done'; S.elapsed = T - S.buildT0; S.touring = false; }
+        if (S.doneCount >= S.layers.length && !anyLeft) {
+          setDone();
+        }
       }
     } else if (ph === 'leaving') {
       for (i = 0; i < agents.length; i++) {
