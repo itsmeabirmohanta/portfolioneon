@@ -7,6 +7,7 @@ import SectionTitle from "@/components/SectionTitle";
 // Far below the fold and heavy (folder animation, lightbox): load them after the first screen.
 const EventsSection = lazy(() => import("@/components/EventsSection"));
 const PrintMaterialsSection = lazy(() => import("@/components/PrintMaterialsSection"));
+const DesignGallery = lazy(() => import("@/components/DesignGallery"));
 const SectionFallback = () => <div className="min-h-[60svh]" aria-hidden="true" />;
 
 /** Mounts its children once the placeholder is within ~800px of the viewport, so their code and images aren't fetched up front. */
@@ -105,7 +106,6 @@ const PortfolioContent = () => {
   const featuredRef = useRef<HTMLElement | null>(null);
   const videosRef = useRef<HTMLElement | null>(null);
   const galleryRef = useRef<HTMLElement | null>(null);
-  const [galleryImageDims, setGalleryImageDims] = useState<Record<number, { width: number; height: number }>>({});
   const [activeVideoPlayers, setActiveVideoPlayers] = useState<Record<number, boolean>>({});
 
   const {
@@ -501,91 +501,13 @@ const PortfolioContent = () => {
         {isGalleryLoading ? <p className="mb-6 text-sm text-muted-foreground">Loading gallery...</p> : null}
         {isGalleryError ? <p className="mb-6 text-sm text-destructive">Unable to load gallery right now.</p> : null}
 
-        <motion.div
-          initial={false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.65, ease: motionEase }}
-          className="columns-1 ms:columns-2 md:columns-2 lg:columns-3 xl:columns-3 2xl:columns-3 gap-3 sm:gap-4 md:gap-5 xl:gap-6"
-        >
-          {galleryItems.map((item, index) => (
-            (() => {
-              const dims = galleryImageDims[item.id];
-              const aspectRatio = dims ? dims.width / dims.height : 1.2;
-              const displayedAspectRatio = Math.min(aspectRatio, 2.1);
-              const isLandscapeCard = aspectRatio >= 1.35;
-              const isUltraLandscapeCard = aspectRatio >= 1.8;
-
-              return (
-                <motion.article
-                  initial={false}
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.25 }}
-                  variants={cardReveal}
-                  custom={index}
-                  key={item.id}
-                  className="group mb-3 break-inside-avoid ms:mb-4 md:mb-5 xl:mb-6 [perspective:1400px]"
-                >
-                  <div
-                    className="relative h-auto rounded-[16px] sm:rounded-[20px] border border-border/55 transition-all duration-500 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)] group-hover:-translate-y-1 group-hover:border-border/80 group-hover:shadow-[0_20px_32px_rgba(0,0,0,0.3)]"
-                    style={{
-                      aspectRatio: `${displayedAspectRatio} / 1`,
-                    }}
-                  >
-                    <div className="absolute inset-0 overflow-hidden rounded-[16px] sm:rounded-[20px] [backface-visibility:hidden] bg-card/18">
-                      <div className="h-full w-full overflow-hidden rounded-[16px] sm:rounded-[20px] border border-border/60 bg-secondary/30">
-                        <SkeletonImage
-                          src={item.image}
-                          alt={item.title}
-                          onMetadata={(width, height) => {
-                            setGalleryImageDims((current) => {
-                              if (current[item.id]?.width === width && current[item.id]?.height === height) {
-                                return current;
-                              }
-                              return { ...current, [item.id]: { width, height } };
-                            });
-                          }}
-                          className={`h-full w-full transition-transform duration-500 ${
-                            isLandscapeCard
-                              ? "object-contain bg-black/35 p-1 sm:p-1.5 group-hover:scale-[1.01]"
-                              : "object-cover group-hover:scale-[1.08]"
-                          }`}
-                        />
-                      </div>
-                    </div>
-
-                    <div
-                      className={`absolute inset-0 min-w-0 overflow-hidden rounded-[16px] sm:rounded-[20px] border border-border/65 bg-[linear-gradient(150deg,rgba(0,0,0,0.78),rgba(17,17,17,0.94))] [backface-visibility:hidden] [transform:rotateY(180deg)] flex flex-col justify-between ${
-                        isLandscapeCard ? "p-3 sm:p-4" : "p-4 sm:p-5"
-                      }`}
-                    >
-                      <div className="min-w-0 min-h-0 overflow-hidden">
-                        <p className="inline-flex max-w-full rounded-full border border-border/60 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                          Gallery Detail
-                        </p>
-                        <h4
-                          className={`mt-2.5 sm:mt-3 text-foreground leading-[1.08] tracking-[-0.02em] font-bold break-words overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] ${
-                            isUltraLandscapeCard
-                              ? "text-[16px] sm:text-[18px] [-webkit-line-clamp:2]"
-                              : isLandscapeCard
-                                ? "text-[18px] sm:text-[20px] [-webkit-line-clamp:2]"
-                                : "text-[20px] sm:text-[22px] [-webkit-line-clamp:3]"
-                          }`}
-                        >
-                          {item.title}
-                        </h4>
-                      </div>
-                      <div className="shrink-0 pt-2 sm:pt-2.5">
-                        <p className="text-[12px] uppercase tracking-[0.14em] text-muted-foreground">Year</p>
-                        <p className="mt-1 text-[16px] sm:text-[18px] text-foreground font-semibold">{item.year}</p>
-                      </div>
-                    </div>
-                  </div>
-                </motion.article>
-              );
-            })()
-          ))}
-        </motion.div>
+        {galleryItems.length > 0 ? (
+          <NearViewport>
+            <Suspense fallback={<SectionFallback />}>
+              <DesignGallery items={galleryItems} />
+            </Suspense>
+          </NearViewport>
+        ) : null}
       </motion.section>
 
       <motion.footer
