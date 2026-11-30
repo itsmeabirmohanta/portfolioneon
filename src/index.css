@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+@import '@fontsource-variable/inter/wght.css';
 
 @tailwind base;
 @tailwind components;
@@ -36,7 +36,7 @@
 
     --radius: 1rem;
 
-    --hero-font: 'Inter', sans-serif;
+    --hero-font: 'Inter Variable', 'Inter', sans-serif;
 
     --sidebar-background: 0 0% 6%;
     --sidebar-foreground: 0 0% 90%;

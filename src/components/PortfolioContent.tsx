@@ -74,7 +74,11 @@ type SkeletonImageProps = {
   onMetadata?: (width: number, height: number) => void;
 };
 
-const SkeletonImage = ({ src, alt, className, priority = false, onMetadata }: SkeletonImageProps) => {
+/** Featured-project JPEGs have a much smaller WebP twin next to them (same name); the database keeps pointing at the .jpeg. */
+const toWebp = (src: string) => src.replace(/^(\/featured_projects\/[^/]+)\.jpe?g$/i, "$1.webp");
+
+const SkeletonImage = ({ src: rawSrc, alt, className, priority = false, onMetadata }: SkeletonImageProps) => {
+  const src = toWebp(rawSrc);
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
@@ -398,7 +402,19 @@ const PortfolioContent = () => {
       >
         <SectionTitle label="Channel Videos" />
 
-        {isVideosLoading ? <p className="mb-6 text-sm text-muted-foreground">Loading videos...</p> : null}
+        {isVideosLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6" aria-label="Loading videos" role="status">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-[18px] sm:rounded-[22px] border border-border/55 bg-card/18 p-3 sm:p-4">
+                <div className="relative aspect-video overflow-hidden rounded-[14px] bg-secondary/20">
+                  <div className="absolute inset-0 animate-skeleton-shimmer" />
+                </div>
+                <div className="mt-3 h-[88px] rounded-[12px] bg-black/20" />
+                <div className="mt-3 h-[34px]" />
+              </div>
+            ))}
+          </div>
+        ) : null}
         {isVideosError ? <p className="mb-6 text-sm text-destructive">Unable to load videos right now.</p> : null}
 
         <motion.div
