@@ -1,23 +1,43 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { fetchChannelVideos, fetchFeaturedProjects, fetchGalleryItems } from "@/lib/portfolio-api";
+import SectionTitle from "@/components/SectionTitle";
+
+// Far below the fold and heavy (folder animation, lightbox): load them after the first screen.
+const EventsSection = lazy(() => import("@/components/EventsSection"));
+const PrintMaterialsSection = lazy(() => import("@/components/PrintMaterialsSection"));
+const SectionFallback = () => <div className="min-h-[60svh]" aria-hidden="true" />;
+
+/** Mounts its children once the placeholder is within ~800px of the viewport, so their code and images aren't fetched up front. */
+const NearViewport = ({ children }: { children: ReactNode }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+
+  return near ? <>{children}</> : <div ref={ref} className="min-h-[60svh]" aria-hidden="true" />;
+};
 
 const motionEase = [0.22, 1, 0.36, 1] as const;
-
-const SectionTitle = ({ label }: { label: string }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 22 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.55 }}
-    transition={{ duration: 0.65, ease: motionEase }}
-    className="mb-6 sm:mb-8 md:mb-10 lg:mb-12"
-  >
-    <p className="text-foreground text-[20px] sm:text-[28px] md:text-[44px] lg:text-[52px] leading-[1] sm:leading-[0.95] md:leading-[0.88] tracking-[-0.045em] font-black">
-      {label}
-    </p>
-  </motion.div>
-);
 
 const cardReveal = {
   hidden: { opacity: 0, y: 28, scale: 0.985 },
@@ -360,6 +380,12 @@ const PortfolioContent = () => {
         )}
       </motion.section>
 
+      <NearViewport>
+        <Suspense fallback={<SectionFallback />}>
+          <EventsSection />
+        </Suspense>
+      </NearViewport>
+
       <motion.section
         id="videos"
         ref={videosRef}
@@ -453,6 +479,12 @@ const PortfolioContent = () => {
           ))}
         </motion.div>
       </motion.section>
+
+      <NearViewport>
+        <Suspense fallback={<SectionFallback />}>
+          <PrintMaterialsSection />
+        </Suspense>
+      </NearViewport>
 
       <motion.section
         id="gallery"
@@ -598,7 +630,7 @@ const PortfolioContent = () => {
                   Start a project
                 </a>
                 <a
-                  href="/AbirMahanta_Resume.pdf"
+                  href="https://drive.google.com/file/d/1R1HDMN0SXVWQnd0Ki4ekKXDPiYz8X2nD/view?usp=drive_link"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex w-full items-center justify-center rounded-full border border-white/30 bg-white/[0.05] px-5 py-3 text-[14px] md:text-[15px] text-white transition-colors hover:border-white/55 hover:bg-white/[0.12]"
