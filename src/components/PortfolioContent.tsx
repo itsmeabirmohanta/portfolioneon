@@ -1,23 +1,45 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { fetchChannelVideos, fetchFeaturedProjects, fetchGalleryItems } from "@/lib/portfolio-api";
+import SectionTitle from "@/components/SectionTitle";
+
+// Far below the fold and heavy (folder animation, lightbox): load them after the first screen.
+const EventsSection = lazy(() => import("@/components/EventsSection"));
+const ImpactSection = lazy(() => import("@/components/ImpactSection"));
+const PrintMaterialsSection = lazy(() => import("@/components/PrintMaterialsSection"));
+const DesignGallery = lazy(() => import("@/components/DesignGallery"));
+const SectionFallback = () => <div className="min-h-[60svh]" aria-hidden="true" />;
+
+/** Mounts its children once the placeholder is within ~800px of the viewport, so their code and images aren't fetched up front. */
+const NearViewport = ({ children }: { children: ReactNode }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+
+  return near ? <>{children}</> : <div ref={ref} className="min-h-[60svh]" aria-hidden="true" />;
+};
 
 const motionEase = [0.22, 1, 0.36, 1] as const;
-
-const SectionTitle = ({ label }: { label: string }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 22 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.55 }}
-    transition={{ duration: 0.65, ease: motionEase }}
-    className="mb-6 sm:mb-8 md:mb-10 lg:mb-12"
-  >
-    <p className="text-foreground text-[20px] sm:text-[28px] md:text-[44px] lg:text-[52px] leading-[1] sm:leading-[0.95] md:leading-[0.88] tracking-[-0.045em] font-black">
-      {label}
-    </p>
-  </motion.div>
-);
 
 const cardReveal = {
   hidden: { opacity: 0, y: 28, scale: 0.985 },
@@ -53,7 +75,11 @@ type SkeletonImageProps = {
   onMetadata?: (width: number, height: number) => void;
 };
 
-const SkeletonImage = ({ src, alt, className, priority = false, onMetadata }: SkeletonImageProps) => {
+/** Featured-project JPEGs have a much smaller WebP twin next to them (same name); the database keeps pointing at the .jpeg. */
+const toWebp = (src: string) => src.replace(/^(\/featured_projects\/[^/]+)\.jpe?g$/i, "$1.webp");
+
+const SkeletonImage = ({ src: rawSrc, alt, className, priority = false, onMetadata }: SkeletonImageProps) => {
+  const src = toWebp(rawSrc);
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
@@ -63,7 +89,8 @@ const SkeletonImage = ({ src, alt, className, priority = false, onMetadata }: Sk
         src={src}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
+        // React 18 warns on the camelCase prop; the DOM attribute is lowercase
+        {...{ fetchpriority: priority ? "high" : "auto" }}
         decoding="async"
         onLoad={(event) => {
           const { naturalWidth, naturalHeight } = event.currentTarget;
@@ -85,7 +112,6 @@ const PortfolioContent = () => {
   const featuredRef = useRef<HTMLElement | null>(null);
   const videosRef = useRef<HTMLElement | null>(null);
   const galleryRef = useRef<HTMLElement | null>(null);
-  const [galleryImageDims, setGalleryImageDims] = useState<Record<number, { width: number; height: number }>>({});
   const [activeVideoPlayers, setActiveVideoPlayers] = useState<Record<number, boolean>>({});
 
   const {
@@ -136,6 +162,10 @@ const PortfolioContent = () => {
 
   return (
     <>
+      <Suspense fallback={<SectionFallback />}>
+        <ImpactSection />
+      </Suspense>
+
       <motion.section
         id="featured"
         ref={featuredRef}
@@ -252,7 +282,7 @@ const PortfolioContent = () => {
                     href={featuredProjects[0].prototypeUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/90 bg-white px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-semibold text-black transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 active:scale-95 hover:shadow-[0_8px_20px_rgba(0,0,0,0.6)]"
+                    className="inline-flex min-h-[44px] sm:min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/90 bg-white px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-semibold text-black transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 active:scale-95 hover:shadow-[0_8px_20px_rgba(0,0,0,0.6)]"
                   >
                     View prototype
                     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
@@ -264,7 +294,7 @@ const PortfolioContent = () => {
                       href={featuredProjects[0].caseStudyUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-medium text-white transition-colors active:scale-95"
+                      className="inline-flex min-h-[44px] sm:min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-medium text-white transition-colors active:scale-95"
                     >
                       Case study
                     </a>
@@ -330,7 +360,7 @@ const PortfolioContent = () => {
                               href={project.prototypeUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex min-h-[32px] sm:min-h-[34px] items-center gap-1 rounded-full border border-white/75 bg-white px-3.5 py-1.5 text-[11px] sm:text-[12px] font-medium text-black transition-all duration-300 active:scale-95 hover:bg-white/90 hover:shadow-[0_6px_16px_rgba(0,0,0,0.5)]"
+                              className="inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1 rounded-full border border-white/75 bg-white px-3.5 py-1.5 text-[11px] sm:text-[12px] font-medium text-black transition-all duration-300 active:scale-95 hover:bg-white/90 hover:shadow-[0_6px_16px_rgba(0,0,0,0.5)]"
                             >
                               Prototype
                               <svg viewBox="0 0 16 16" className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
@@ -342,7 +372,7 @@ const PortfolioContent = () => {
                                 href={project.caseStudyUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex min-h-[32px] sm:min-h-[34px] items-center rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] sm:text-[12px] text-white transition-colors active:scale-95 hover:bg-white/10 hover:border-white/20"
+                                className="inline-flex min-h-[40px] sm:min-h-[34px] items-center rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] sm:text-[12px] text-white transition-colors active:scale-95 hover:bg-white/10 hover:border-white/20"
                               >
                                 Case study
                               </a>
@@ -360,6 +390,12 @@ const PortfolioContent = () => {
         )}
       </motion.section>
 
+      <NearViewport>
+        <Suspense fallback={<SectionFallback />}>
+          <EventsSection />
+        </Suspense>
+      </NearViewport>
+
       <motion.section
         id="videos"
         ref={videosRef}
@@ -372,7 +408,19 @@ const PortfolioContent = () => {
       >
         <SectionTitle label="Channel Videos" />
 
-        {isVideosLoading ? <p className="mb-6 text-sm text-muted-foreground">Loading videos...</p> : null}
+        {isVideosLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6" aria-label="Loading videos" role="status">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-[18px] sm:rounded-[22px] border border-border/55 bg-card/18 p-3 sm:p-4">
+                <div className="relative aspect-video overflow-hidden rounded-[14px] bg-secondary/20">
+                  <div className="absolute inset-0 animate-skeleton-shimmer" />
+                </div>
+                <div className="mt-3 h-[88px] rounded-[12px] bg-black/20" />
+                <div className="mt-3 h-[34px]" />
+              </div>
+            ))}
+          </div>
+        ) : null}
         {isVideosError ? <p className="mb-6 text-sm text-destructive">Unable to load videos right now.</p> : null}
 
         <motion.div
@@ -454,6 +502,12 @@ const PortfolioContent = () => {
         </motion.div>
       </motion.section>
 
+      <NearViewport>
+        <Suspense fallback={<SectionFallback />}>
+          <PrintMaterialsSection />
+        </Suspense>
+      </NearViewport>
+
       <motion.section
         id="gallery"
         ref={galleryRef}
@@ -469,91 +523,13 @@ const PortfolioContent = () => {
         {isGalleryLoading ? <p className="mb-6 text-sm text-muted-foreground">Loading gallery...</p> : null}
         {isGalleryError ? <p className="mb-6 text-sm text-destructive">Unable to load gallery right now.</p> : null}
 
-        <motion.div
-          initial={false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.65, ease: motionEase }}
-          className="columns-1 ms:columns-2 md:columns-2 lg:columns-3 xl:columns-3 2xl:columns-3 gap-3 sm:gap-4 md:gap-5 xl:gap-6"
-        >
-          {galleryItems.map((item, index) => (
-            (() => {
-              const dims = galleryImageDims[item.id];
-              const aspectRatio = dims ? dims.width / dims.height : 1.2;
-              const displayedAspectRatio = Math.min(aspectRatio, 2.1);
-              const isLandscapeCard = aspectRatio >= 1.35;
-              const isUltraLandscapeCard = aspectRatio >= 1.8;
-
-              return (
-                <motion.article
-                  initial={false}
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.25 }}
-                  variants={cardReveal}
-                  custom={index}
-                  key={item.id}
-                  className="group mb-3 break-inside-avoid ms:mb-4 md:mb-5 xl:mb-6 [perspective:1400px]"
-                >
-                  <div
-                    className="relative h-auto rounded-[16px] sm:rounded-[20px] border border-border/55 transition-all duration-500 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)] group-hover:-translate-y-1 group-hover:border-border/80 group-hover:shadow-[0_20px_32px_rgba(0,0,0,0.3)]"
-                    style={{
-                      aspectRatio: `${displayedAspectRatio} / 1`,
-                    }}
-                  >
-                    <div className="absolute inset-0 overflow-hidden rounded-[16px] sm:rounded-[20px] [backface-visibility:hidden] bg-card/18">
-                      <div className="h-full w-full overflow-hidden rounded-[16px] sm:rounded-[20px] border border-border/60 bg-secondary/30">
-                        <SkeletonImage
-                          src={item.image}
-                          alt={item.title}
-                          onMetadata={(width, height) => {
-                            setGalleryImageDims((current) => {
-                              if (current[item.id]?.width === width && current[item.id]?.height === height) {
-                                return current;
-                              }
-                              return { ...current, [item.id]: { width, height } };
-                            });
-                          }}
-                          className={`h-full w-full transition-transform duration-500 ${
-                            isLandscapeCard
-                              ? "object-contain bg-black/35 p-1 sm:p-1.5 group-hover:scale-[1.01]"
-                              : "object-cover group-hover:scale-[1.08]"
-                          }`}
-                        />
-                      </div>
-                    </div>
-
-                    <div
-                      className={`absolute inset-0 min-w-0 overflow-hidden rounded-[16px] sm:rounded-[20px] border border-border/65 bg-[linear-gradient(150deg,rgba(0,0,0,0.78),rgba(17,17,17,0.94))] [backface-visibility:hidden] [transform:rotateY(180deg)] flex flex-col justify-between ${
-                        isLandscapeCard ? "p-3 sm:p-4" : "p-4 sm:p-5"
-                      }`}
-                    >
-                      <div className="min-w-0 min-h-0 overflow-hidden">
-                        <p className="inline-flex max-w-full rounded-full border border-border/60 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                          Gallery Detail
-                        </p>
-                        <h4
-                          className={`mt-2.5 sm:mt-3 text-foreground leading-[1.08] tracking-[-0.02em] font-bold break-words overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] ${
-                            isUltraLandscapeCard
-                              ? "text-[16px] sm:text-[18px] [-webkit-line-clamp:2]"
-                              : isLandscapeCard
-                                ? "text-[18px] sm:text-[20px] [-webkit-line-clamp:2]"
-                                : "text-[20px] sm:text-[22px] [-webkit-line-clamp:3]"
-                          }`}
-                        >
-                          {item.title}
-                        </h4>
-                      </div>
-                      <div className="shrink-0 pt-2 sm:pt-2.5">
-                        <p className="text-[12px] uppercase tracking-[0.14em] text-muted-foreground">Year</p>
-                        <p className="mt-1 text-[16px] sm:text-[18px] text-foreground font-semibold">{item.year}</p>
-                      </div>
-                    </div>
-                  </div>
-                </motion.article>
-              );
-            })()
-          ))}
-        </motion.div>
+        {galleryItems.length > 0 ? (
+          <NearViewport>
+            <Suspense fallback={<SectionFallback />}>
+              <DesignGallery items={galleryItems} />
+            </Suspense>
+          </NearViewport>
+        ) : null}
       </motion.section>
 
       <motion.footer
@@ -598,7 +574,7 @@ const PortfolioContent = () => {
                   Start a project
                 </a>
                 <a
-                  href="/AbirMahanta_Resume.pdf"
+                  href="https://drive.google.com/file/d/1R1HDMN0SXVWQnd0Ki4ekKXDPiYz8X2nD/view?usp=drive_link"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex w-full items-center justify-center rounded-full border border-white/30 bg-white/[0.05] px-5 py-3 text-[14px] md:text-[15px] text-white transition-colors hover:border-white/55 hover:bg-white/[0.12]"

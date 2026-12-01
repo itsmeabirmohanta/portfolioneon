@@ -7,8 +7,14 @@ import hpp from "hpp";
 import {
   getChannelVideos,
   getDesignGallery,
+  getEvents,
   getFeaturedProjects,
+  getImpactProjects,
+  getPrintCollections,
   seedPortfolioTables,
+  toEventPayload,
+  toImpactPayload,
+  toPrintCollectionPayload,
 } from "./db";
 import { getNeonSqlClient } from "./neon";
 import { enrichChannelVideosWithYouTubeMetadata } from "./youtube";
@@ -164,6 +170,36 @@ app.get("/api/channel-videos", async (_req, res) => {
   } catch (error) {
     console.error("Failed to fetch channel videos", error);
     res.status(500).json({ message: "Failed to fetch channel videos" });
+  }
+});
+
+app.get("/api/events", async (_req, res) => {
+  try {
+    const rows = await getEvents(getNeonSqlClient());
+    res.json(rows.map(toEventPayload));
+  } catch (error) {
+    console.error("Failed to fetch events", error);
+    res.status(500).json({ message: "Failed to fetch events" });
+  }
+});
+
+app.get("/api/print-collections", async (_req, res) => {
+  try {
+    const rows = await getPrintCollections(getNeonSqlClient());
+    res.json(rows.map(toPrintCollectionPayload));
+  } catch (error) {
+    console.error("Failed to fetch print collections", error);
+    res.status(500).json({ message: "Failed to fetch print collections" });
+  }
+});
+
+app.get("/api/impact", async (_req, res) => {
+  try {
+    const rows = await getImpactProjects(getNeonSqlClient());
+    res.json(rows.map(toImpactPayload));
+  } catch (error) {
+    console.error("Failed to fetch impact project", error);
+    res.status(500).json({ message: "Failed to fetch impact project" });
   }
 });
 
