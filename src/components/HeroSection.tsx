@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import heroCloseup from "@/assets/hero-closeup.jpg";
 
 const sectionAnchors = [
+  { id: "impact", label: "Impact" },
   { id: "featured", label: "Featured" },
   { id: "gallery", label: "Gallery" },
   { id: "contact", label: "Contact" },
@@ -115,35 +116,44 @@ const HoverVideoCard = () => {
 
 /* ── Hero Section ── */
 const HeroSection = () => {
-  const [activeSection, setActiveSection] = useState("featured");
+  const [activeSection, setActiveSection] = useState(sectionAnchors[0].id);
 
+  // Scroll-spy: the active pill is the last section whose top has passed a line 35% down the screen.
+  // Positions are read on every scroll (not observed once), so sections that mount late (lazy-loaded) and
+  // very tall sections are both handled, and at the very bottom the last section wins.
   useEffect(() => {
-    const sections = sectionAnchors
-      .map((anchor) => document.getElementById(anchor.id))
-      .filter((section): section is HTMLElement => section !== null);
+    let frame = 0;
 
-    if (sections.length === 0) {
-      return;
-    }
+    const update = () => {
+      frame = 0;
+      const probe = window.innerHeight * 0.35;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let current = sectionAnchors[0].id;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntries = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      for (const anchor of sectionAnchors) {
+        const el = document.getElementById(anchor.id);
+        if (el && el.getBoundingClientRect().top <= probe) current = anchor.id;
+      }
+      if (atBottom) current = sectionAnchors[sectionAnchors.length - 1].id;
 
-        if (visibleEntries.length > 0) {
-          setActiveSection(visibleEntries[0].target.id);
-        }
-      },
-      { threshold: [0.25, 0.45, 0.65], rootMargin: "-30% 0px -45% 0px" },
-    );
+      setActiveSection(current);
+    };
 
-    sections.forEach((section) => observer.observe(section));
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    // lazy sections change the page height as they mount, so re-check shortly after load too
+    const settle = window.setTimeout(update, 1500);
 
     return () => {
-      sections.forEach((section) => observer.unobserve(section));
-      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.clearTimeout(settle);
+      if (frame) cancelAnimationFrame(frame);
     };
   }, []);
 

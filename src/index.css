@@ -628,11 +628,11 @@
 
 /* Android Specific */
 @media (pointer: coarse) {
-  /* Touch device optimizations */
+  /* Touch device optimizations: keep tap targets big. No blanket padding here: it overrode the padding of
+     icon-only buttons (a 44px button minus 40px of forced padding squashed its icon to 2px). */
   button,
   a,
   input {
-    padding: 0.75rem 1.25rem;
     min-height: 48px;
   }
 

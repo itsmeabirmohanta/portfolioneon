@@ -6,6 +6,7 @@ import SectionTitle from "@/components/SectionTitle";
 
 // Far below the fold and heavy (folder animation, lightbox): load them after the first screen.
 const EventsSection = lazy(() => import("@/components/EventsSection"));
+const ImpactSection = lazy(() => import("@/components/ImpactSection"));
 const PrintMaterialsSection = lazy(() => import("@/components/PrintMaterialsSection"));
 const DesignGallery = lazy(() => import("@/components/DesignGallery"));
 const SectionFallback = () => <div className="min-h-[60svh]" aria-hidden="true" />;
@@ -88,7 +89,8 @@ const SkeletonImage = ({ src: rawSrc, alt, className, priority = false, onMetada
         src={src}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
+        // React 18 warns on the camelCase prop; the DOM attribute is lowercase
+        {...{ fetchpriority: priority ? "high" : "auto" }}
         decoding="async"
         onLoad={(event) => {
           const { naturalWidth, naturalHeight } = event.currentTarget;
@@ -160,6 +162,10 @@ const PortfolioContent = () => {
 
   return (
     <>
+      <Suspense fallback={<SectionFallback />}>
+        <ImpactSection />
+      </Suspense>
+
       <motion.section
         id="featured"
         ref={featuredRef}
@@ -276,7 +282,7 @@ const PortfolioContent = () => {
                     href={featuredProjects[0].prototypeUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/90 bg-white px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-semibold text-black transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 active:scale-95 hover:shadow-[0_8px_20px_rgba(0,0,0,0.6)]"
+                    className="inline-flex min-h-[44px] sm:min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/90 bg-white px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-semibold text-black transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 active:scale-95 hover:shadow-[0_8px_20px_rgba(0,0,0,0.6)]"
                   >
                     View prototype
                     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
@@ -288,7 +294,7 @@ const PortfolioContent = () => {
                       href={featuredProjects[0].caseStudyUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-medium text-white transition-colors active:scale-95"
+                      className="inline-flex min-h-[44px] sm:min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-medium text-white transition-colors active:scale-95"
                     >
                       Case study
                     </a>
@@ -354,7 +360,7 @@ const PortfolioContent = () => {
                               href={project.prototypeUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex min-h-[32px] sm:min-h-[34px] items-center gap-1 rounded-full border border-white/75 bg-white px-3.5 py-1.5 text-[11px] sm:text-[12px] font-medium text-black transition-all duration-300 active:scale-95 hover:bg-white/90 hover:shadow-[0_6px_16px_rgba(0,0,0,0.5)]"
+                              className="inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1 rounded-full border border-white/75 bg-white px-3.5 py-1.5 text-[11px] sm:text-[12px] font-medium text-black transition-all duration-300 active:scale-95 hover:bg-white/90 hover:shadow-[0_6px_16px_rgba(0,0,0,0.5)]"
                             >
                               Prototype
                               <svg viewBox="0 0 16 16" className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
@@ -366,7 +372,7 @@ const PortfolioContent = () => {
                                 href={project.caseStudyUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex min-h-[32px] sm:min-h-[34px] items-center rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] sm:text-[12px] text-white transition-colors active:scale-95 hover:bg-white/10 hover:border-white/20"
+                                className="inline-flex min-h-[40px] sm:min-h-[34px] items-center rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] sm:text-[12px] text-white transition-colors active:scale-95 hover:bg-white/10 hover:border-white/20"
                               >
                                 Case study
                               </a>

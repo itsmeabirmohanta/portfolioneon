@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Loader2, Play, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Loader2, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import type { MediaItem } from "@/data/media";
@@ -105,7 +105,9 @@ const EmbedFrame = ({
                 rel="noreferrer"
                 className="rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                Open on Instagram ↗
+                <span className="inline-flex items-center gap-1.5">
+                  Open on Instagram <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
               </a>
             ) : null}
           </div>
@@ -156,7 +158,9 @@ const LinkCard = ({ item }: { item: MediaItem }) => {
         <Play className="ml-0.5 h-6 w-6 fill-current" />
       </span>
       <span className="absolute inset-x-3 bottom-3 rounded-full border border-white/20 bg-black/55 px-4 py-2 text-center text-[12px] font-medium text-white backdrop-blur-md sm:text-[13px]">
-        Watch on Instagram ↗
+        <span className="inline-flex items-center justify-center gap-1.5">
+          Watch on Instagram <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
       </span>
     </a>
   );
@@ -374,7 +378,9 @@ const MediaLightbox = ({ items, index, heading, onIndexChange, onClose }: MediaL
                     rel="noreferrer"
                     className="text-accent underline-offset-4 hover:underline"
                   >
-                    View on Instagram ↗
+                    <span className="inline-flex items-center gap-1">
+                      View on Instagram <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
                   </a>
                 ) : null}
               </div>
@@ -384,7 +390,7 @@ const MediaLightbox = ({ items, index, heading, onIndexChange, onClose }: MediaL
               type="button"
               onClick={onClose}
               aria-label="Close viewer"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
               <X className="h-5 w-5" />
             </button>
@@ -414,7 +420,7 @@ const MediaLightbox = ({ items, index, heading, onIndexChange, onClose }: MediaL
                     e.stopPropagation();
                     go(-1);
                   }}
-                  className="absolute left-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center sm:inline-flex rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:left-6"
+                  className="absolute left-2 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:left-6"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -425,7 +431,7 @@ const MediaLightbox = ({ items, index, heading, onIndexChange, onClose }: MediaL
                     e.stopPropagation();
                     go(1);
                   }}
-                  className="absolute right-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center sm:inline-flex rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:right-6"
+                  className="absolute right-2 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:right-6"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>

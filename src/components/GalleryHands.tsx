@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import MediaLightbox from "@/components/MediaLightbox";
 import { CardHandGallery, type FanCardItem } from "@/components/ui/card-hand-gallery";
@@ -41,7 +42,7 @@ const GalleryHands = ({ items }: GalleryHandsProps) => {
 
   // the list can shrink when the database changes: never point past the last hand
   const safeHand = Math.min(handIndex, Math.max(0, hands.length - 1));
-  const hand = hands[safeHand] ?? [];
+  const hand = useMemo(() => hands[safeHand] ?? [], [hands, safeHand]);
 
   const cards = useMemo<FanCardItem[]>(
     () =>
@@ -114,7 +115,7 @@ const GalleryHands = ({ items }: GalleryHandsProps) => {
               className="group inline-flex items-center gap-3 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-4 py-3 text-[12px] font-medium text-white/90 transition-colors hover:border-white/40 hover:bg-white/10 sm:px-5 sm:py-2 sm:text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span>Next hand</span>
-              <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
           ) : null}
         </div>

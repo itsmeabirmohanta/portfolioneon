@@ -375,3 +375,81 @@ export const toPrintCollectionPayload = (row: PrintCollectionRow) => ({
   coverLine: row.cover_line,
   pieces: row.pieces,
 });
+
+// ---------------------------------------------------------------------------
+// Yashoda AI impact section. Kept OUT of seedPortfolioTables on purpose: it is seeded on its own by
+// scripts/seed-impact.ts, so running the main seed never touches (or re-creates) this table.
+// ---------------------------------------------------------------------------
+
+export const ensureImpactTable = async (sql: NeonQueryFunction<false, false>) => {
+  await sql`
+    CREATE TABLE IF NOT EXISTS impact_projects (
+      id SERIAL PRIMARY KEY,
+      slug TEXT UNIQUE NOT NULL,
+      section_label TEXT NOT NULL DEFAULT 'Impact project',
+      section_aside TEXT NOT NULL DEFAULT '',
+      title TEXT NOT NULL,
+      tagline TEXT NOT NULL DEFAULT '',
+      intro TEXT NOT NULL DEFAULT '',
+      link_url TEXT NOT NULL DEFAULT '',
+      link_label TEXT NOT NULL DEFAULT 'Learn more',
+      logo_url TEXT NOT NULL DEFAULT '',
+      partners JSONB NOT NULL DEFAULT '[]'::jsonb,
+      reach_label TEXT NOT NULL DEFAULT 'Reach',
+      stats JSONB NOT NULL DEFAULT '[]'::jsonb,
+      roles JSONB NOT NULL DEFAULT '[]'::jsonb,
+      workshops JSONB NOT NULL DEFAULT '[]'::jsonb,
+      display_order INTEGER NOT NULL DEFAULT 0,
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `;
+};
+
+export type ImpactProjectRow = {
+  slug: string;
+  section_label: string;
+  section_aside: string;
+  title: string;
+  tagline: string;
+  intro: string;
+  link_url: string;
+  link_label: string;
+  logo_url: string;
+  partners: unknown;
+  reach_label: string;
+  stats: unknown;
+  roles: unknown;
+  workshops: unknown;
+};
+
+export const getImpactProjects = async (sql: NeonQueryFunction<false, false>) => {
+  const rows = await sql`
+    SELECT slug, section_label, section_aside, title, tagline, intro, link_url, link_label, logo_url,
+           partners, reach_label, stats, roles, workshops
+    FROM impact_projects
+    WHERE is_active = TRUE
+    ORDER BY display_order ASC, id ASC;
+  `;
+
+  return rows as ImpactProjectRow[];
+};
+
+/** Row to the shape the front end uses (same as src/data/impact.ts). */
+export const toImpactPayload = (row: ImpactProjectRow) => ({
+  slug: row.slug,
+  sectionLabel: row.section_label,
+  sectionAside: row.section_aside,
+  title: row.title,
+  tagline: row.tagline,
+  intro: row.intro,
+  linkUrl: row.link_url,
+  linkLabel: row.link_label,
+  logoUrl: row.logo_url,
+  partners: row.partners,
+  reachLabel: row.reach_label,
+  stats: row.stats,
+  roles: row.roles,
+  workshops: row.workshops,
+});

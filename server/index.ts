@@ -9,9 +9,11 @@ import {
   getDesignGallery,
   getEvents,
   getFeaturedProjects,
+  getImpactProjects,
   getPrintCollections,
   seedPortfolioTables,
   toEventPayload,
+  toImpactPayload,
   toPrintCollectionPayload,
 } from "./db";
 import { getNeonSqlClient } from "./neon";
@@ -188,6 +190,16 @@ app.get("/api/print-collections", async (_req, res) => {
   } catch (error) {
     console.error("Failed to fetch print collections", error);
     res.status(500).json({ message: "Failed to fetch print collections" });
+  }
+});
+
+app.get("/api/impact", async (_req, res) => {
+  try {
+    const rows = await getImpactProjects(getNeonSqlClient());
+    res.json(rows.map(toImpactPayload));
+  } catch (error) {
+    console.error("Failed to fetch impact project", error);
+    res.status(500).json({ message: "Failed to fetch impact project" });
   }
 });
 

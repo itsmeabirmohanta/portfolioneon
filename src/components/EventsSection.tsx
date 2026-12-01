@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { Play } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import MediaLightbox from "@/components/MediaLightbox";
 import SectionTitle from "@/components/SectionTitle";
@@ -55,7 +55,9 @@ const FilePreview = ({ item }: { item: MediaItem }) => {
       <span className="min-w-0 flex-1">
         <span className="flex items-center justify-between gap-2">
           <span className="truncate text-[10px] uppercase tracking-[0.16em] text-accent">{item.meta}</span>
-          <span className="shrink-0 text-[10px] uppercase tracking-[0.16em] text-white/45">{ACTION_LABEL[item.type]} ↗</span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-white/45">
+            {ACTION_LABEL[item.type]} <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          </span>
         </span>
         <span className="block truncate text-[13px] font-semibold tracking-tight text-white">{item.title}</span>
         {item.description ? (

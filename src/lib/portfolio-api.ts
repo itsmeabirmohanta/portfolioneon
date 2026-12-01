@@ -1,4 +1,5 @@
 import type { EventEntry } from "@/data/events";
+import type { ImpactProject, ImpactRole, ImpactStat, Workshop, WorkshopSlide } from "@/data/impact";
 import { THEME_ART, type MediaItem } from "@/data/media";
 import type { PrintCollection, PrintPiece } from "@/data/print-materials";
 
@@ -159,3 +160,92 @@ export const fingerprint = (value: unknown) => {
   for (let i = 0; i < json.length; i++) hash = ((hash << 5) + hash + json.charCodeAt(i)) | 0;
   return (hash >>> 0).toString(36);
 };
+
+// ---------------------------------------------------------------------------
+// Yashoda AI impact section. One row per project; stats, roles and workshops are JSONB.
+// Slides keep the exact order stored in the row (the collages continue from one slide to the next).
+// ---------------------------------------------------------------------------
+
+const textList = (value: unknown) =>
+  (Array.isArray(value) ? value : []).map((item) => text(item).trim()).filter(Boolean);
+
+/** Stored paths may contain spaces ("/yashoda-ai/St. Pauls School/1.jpg"); already-encoded ones are left alone. */
+const toImageSrc = (value: unknown) => {
+  const src = text(value).trim();
+  return src.includes("%") ? src : encodeURI(src);
+};
+
+const toImpactStat = (value: unknown): ImpactStat | null => {
+  if (!isRaw(value)) return null;
+  const amount = Number(value.value);
+  const label = text(value.label).trim();
+  if (!Number.isFinite(amount) || !label) return null;
+  return { value: amount, suffix: text(value.suffix), label };
+};
+
+const toImpactRole = (value: unknown, index: number): ImpactRole | null => {
+  if (!isRaw(value)) return null;
+  const title = text(value.title).trim();
+  if (!title) return null;
+  const id = value.id === "speak" ? "speak" : value.id === "build" ? "build" : index % 2 === 0 ? "build" : "speak";
+  return {
+    id,
+    index: text(value.index, String(index + 1).padStart(2, "0")),
+    figure: text(value.figure),
+    unit: text(value.unit),
+    chip: text(value.chip, text(value.kicker)),
+    kicker: text(value.kicker),
+    title,
+    lead: text(value.lead),
+    body: text(value.body),
+    quote: text(value.quote),
+    tags: textList(value.tags),
+    hue: text(value.hue, id === "speak" ? "195 92% 66%" : "330 100% 65%"),
+  };
+};
+
+const toWorkshop = (value: unknown, index: number): Workshop | null => {
+  if (!isRaw(value)) return null;
+  const place = text(value.place).trim();
+  const slides = (Array.isArray(value.slides) ? value.slides : [])
+    .map((slide) => {
+      const src = isRaw(slide) ? toImageSrc(slide.src) : toImageSrc(slide);
+      return src ? { src, alt: isRaw(slide) ? text(slide.alt) : "" } : null;
+    })
+    .filter((slide): slide is WorkshopSlide => slide !== null)
+    .map((slide, i, all) => ({ ...slide, alt: slide.alt || `${place} workshop, slide ${i + 1} of ${all.length}` }));
+  if (!place || slides.length === 0) return null;
+  return { slug: text(value.slug, `workshop-${index}`), place, note: text(value.note), slides };
+};
+
+/** The first usable project row, or null when the table is empty or every row is unusable. */
+export const normalizeImpact = (rows: unknown): ImpactProject | null => {
+  if (!Array.isArray(rows)) return null;
+  for (const row of rows) {
+    if (!isRaw(row)) continue;
+    const roles = (Array.isArray(row.roles) ? row.roles : []).map(toImpactRole).filter((r): r is ImpactRole => r !== null);
+    const workshops = (Array.isArray(row.workshops) ? row.workshops : []).map(toWorkshop).filter((w): w is Workshop => w !== null);
+    const stats = (Array.isArray(row.stats) ? row.stats : []).map(toImpactStat).filter((s): s is ImpactStat => s !== null);
+    const title = text(row.title).trim();
+    if (!title) continue;
+    return {
+      slug: text(row.slug, "yashoda-ai"),
+      sectionLabel: text(row.sectionLabel, "Impact project"),
+      sectionAside: text(row.sectionAside),
+      title,
+      tagline: text(row.tagline),
+      intro: text(row.intro),
+      linkUrl: text(row.linkUrl),
+      linkLabel: text(row.linkLabel, "Learn more"),
+      logoUrl: text(row.logoUrl),
+      partners: textList(row.partners),
+      reachLabel: text(row.reachLabel, "Reach"),
+      stats,
+      roles,
+      workshops,
+    };
+  }
+  return null;
+};
+
+export const fetchImpact = async () => normalizeImpact(await fetchJson<unknown>("/api/impact"));
