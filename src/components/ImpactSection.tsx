@@ -25,6 +25,7 @@ import {
   type ImpactStat,
   type Workshop,
 } from "@/data/impact";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { fetchImpact, normalizeImpact } from "@/lib/portfolio-api";
 
 const motionEase = [0.22, 1, 0.36, 1] as const;
@@ -525,7 +526,7 @@ const HeroCard = ({ project }: { project: ImpactProject }) => (
 const ROLE_ICON = { build: Code2, speak: Mic } as const;
 
 /** Role card: tinted per role, with a cursor-following spotlight, a giant ghost numeral and a pull-quote. */
-const RoleCard = ({ role, index }: { role: ImpactRole; index: number }) => {
+const RoleCard = ({ role, index, deck = false }: { role: ImpactRole; index: number; deck?: boolean }) => {
   const Icon = ROLE_ICON[role.id];
   const tint = (alpha: number) => `hsl(${role.hue} / ${alpha})`;
 
@@ -533,18 +534,18 @@ const RoleCard = ({ role, index }: { role: ImpactRole; index: number }) => {
     <motion.article
       custom={index}
       variants={reveal}
-      initial="hidden"
-      whileInView="show"
+      initial={deck ? false : "hidden"}
+      whileInView={deck ? undefined : "show"}
       viewport={{ once: true, amount: 0.15 }}
       onPointerMove={trackPointer}
       style={
         {
           "--mx": "50%",
           "--my": "0%",
-          background: `radial-gradient(120% 70% at 0% 0%, ${tint(0.13)}, transparent 60%), linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01))`,
+          background: `radial-gradient(120% 70% at 0% 0%, ${tint(0.13)}, transparent 60%), linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01))${deck ? ", #0b0b10" : ""}`,
         } as React.CSSProperties
       }
-      className="group relative flex h-full flex-col overflow-hidden rounded-[26px] border border-white/10 p-6 transition-[border-color] duration-500 hover:border-white/25 sm:p-8"
+      className={`group relative flex h-full flex-col overflow-hidden rounded-[26px] border border-white/10 p-6 transition-[border-color] duration-500 hover:border-white/25 sm:p-8 ${deck ? "shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]" : ""}`}
     >
       {/* cursor spotlight */}
       <div
@@ -636,7 +637,68 @@ const RoleCard = ({ role, index }: { role: ImpactRole; index: number }) => {
   );
 };
 
+/**
+ * Phone layout: the role cards sit one over another like a deck. Tapping the deck sends the front card to the
+ * back (it lifts up, then slides in behind) and brings the next one forward.
+ */
+const RoleDeck = ({ roles }: { roles: ImpactRole[] }) => {
+  const [front, setFront] = useState(0);
+  const [left, setLeft] = useState<number | null>(null);
+  const n = roles.length;
+  const shuffle = () => {
+    setLeft(front);
+    setFront((front + 1) % n);
+  };
+
+  return (
+    <div className="mt-4">
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={`Shuffle cards, showing ${front + 1} of ${n}`}
+        onClick={shuffle}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            shuffle();
+          }
+        }}
+        className="grid cursor-pointer pb-8 [&>*]:col-start-1 [&>*]:row-start-1"
+      >
+        {roles.map((role, i) => {
+          const pos = (i - front + n) % n;
+          const peek = Math.min(pos, 2) * 14;
+          const leaving = i === left;
+          return (
+            <motion.div
+              key={role.id}
+              className="relative h-full"
+              initial={false}
+              animate={{
+                y: leaving ? [0, -48, peek] : peek,
+                scale: 1 - Math.min(pos, 2) * 0.045,
+                zIndex: leaving ? [n, n, 0] : n - pos,
+                filter: `brightness(${pos === 0 ? 1 : 0.65})`,
+              }}
+              transition={{ duration: leaving ? 0.55 : 0.45, ease: motionEase, times: leaving ? [0, 0.45, 1] : undefined }}
+              style={{ transformOrigin: "50% 100%", pointerEvents: pos === 0 ? "auto" : "none" }}
+            >
+              {/* Solid backing plate the swarm leaves alone: the card itself is built layer by layer, and this keeps the card underneath from showing through while that happens. */}
+              <div aria-hidden="true" data-sr-skip className="absolute inset-0 rounded-[26px] bg-[#0b0b10]" />
+              <RoleCard role={role} index={i} deck />
+            </motion.div>
+          );
+        })}
+      </div>
+      <p className="mt-1 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+        Tap to shuffle · {front + 1} / {n}
+      </p>
+    </div>
+  );
+};
+
 const ImpactContent = ({ project }: { project: ImpactProject }) => {
+  const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -682,11 +744,15 @@ const ImpactContent = ({ project }: { project: ImpactProject }) => {
         <HeroCard project={project} />
 
         {/* Two roles */}
-        <div className="mt-6 grid gap-4 md:grid-cols-2 md:gap-6">
-          {project.roles.map((role, i) => (
-            <RoleCard key={role.id} role={role} index={i} />
-          ))}
-        </div>
+        {isMobile && project.roles.length > 1 ? (
+          <RoleDeck roles={project.roles} />
+        ) : (
+          <div className="mt-6 grid gap-4 md:grid-cols-2 md:gap-6">
+            {project.roles.map((role, i) => (
+              <RoleCard key={role.id} role={role} index={i} />
+            ))}
+          </div>
+        )}
 
         {project.workshops.length > 0 ? (
           <WorkshopStrip workshops={project.workshops} />
