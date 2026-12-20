@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://abirmohanta.studio/sitemap.xml
+Sitemap: https://abirmahanta.in/sitemap.xml
