@@ -598,7 +598,7 @@ const PortfolioContent = () => {
                   Start a project
                 </a>
                 <a
-                  href="/AbirMahanta_Resume.pdf"
+                  href="https://drive.google.com/file/d/1USv0bAengy-b4OSz7_ZfTzFXlPB0VtV1/view?usp=sharing"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex w-full items-center justify-center rounded-full border border-white/30 bg-white/[0.05] px-5 py-3 text-[14px] md:text-[15px] text-white transition-colors hover:border-white/55 hover:bg-white/[0.12]"
