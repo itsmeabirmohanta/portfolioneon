@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { fetchChannelVideos, fetchFeaturedProjects, fetchGalleryItems } from "@/lib/portfolio-api";
 import SiteVisitCounter from "@/components/SiteVisitCounter";
 
@@ -54,7 +54,8 @@ type SkeletonImageProps = {
   onMetadata?: (width: number, height: number) => void;
 };
 
-const SkeletonImage = ({ src, alt, className, priority = false, onMetadata }: SkeletonImageProps) => {
+const SkeletonImage = ({ src: rawSrc, alt, className, priority = false, onMetadata }: SkeletonImageProps) => {
+  const src = rawSrc.replace(/^(\/featured_projects\/[1-7])\.(?:jpe?g|png)$/i, "$1.webp");
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
@@ -64,7 +65,7 @@ const SkeletonImage = ({ src, alt, className, priority = false, onMetadata }: Sk
         src={src}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
+        {...{ fetchpriority: priority ? "high" : "auto" }}
         decoding="async"
         onLoad={(event) => {
           const { naturalWidth, naturalHeight } = event.currentTarget;
@@ -82,10 +83,37 @@ const SkeletonImage = ({ src, alt, className, priority = false, onMetadata }: Sk
   );
 };
 
+// These sections already mount their headings, so deep links can still scroll to them.
+const useNearSection = (section: RefObject<HTMLElement>) => {
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    if (!section.current || near) return;
+    if (!("IntersectionObserver" in window)) {
+      setNear(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect();
+        setNear(true);
+      }
+    }, { rootMargin: "800px 0px" });
+
+    observer.observe(section.current);
+    return () => observer.disconnect();
+  }, [near, section]);
+
+  return near;
+};
+
 const PortfolioContent = () => {
   const featuredRef = useRef<HTMLElement | null>(null);
   const videosRef = useRef<HTMLElement | null>(null);
   const galleryRef = useRef<HTMLElement | null>(null);
+  const galleryNear = useNearSection(galleryRef);
+  const videosNear = useNearSection(videosRef);
   const [galleryImageDims, setGalleryImageDims] = useState<Record<number, { width: number; height: number }>>({});
   const [activeVideoPlayers, setActiveVideoPlayers] = useState<Record<number, boolean>>({});
 
@@ -105,6 +133,7 @@ const PortfolioContent = () => {
   } = useQuery({
     queryKey: ["design-gallery"],
     queryFn: fetchGalleryItems,
+    enabled: galleryNear,
   });
 
   const {
@@ -114,6 +143,7 @@ const PortfolioContent = () => {
   } = useQuery({
     queryKey: ["channel-videos"],
     queryFn: fetchChannelVideos,
+    enabled: videosNear,
   });
 
   const { scrollYProgress: featuredProgress } = useScroll({

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import heroCloseup from "@/assets/hero-closeup.jpg";
 
 const sectionAnchors = [
   { id: "featured", label: "Featured" },
@@ -62,7 +61,7 @@ const YouTubeCard = () => {
       <div className="flex sm:flex-col items-center sm:items-start gap-2 sm:gap-0">
         {/* Image */}
         <div className="relative w-[58px] h-[58px] sm:w-[98px] sm:h-[98px] lg:w-[104px] lg:h-[104px] flex-shrink-0 rounded-[10px] sm:rounded-2xl overflow-hidden border border-border/60">
-          <img src="/YEARLY_REVIEW_2025_V2_544x544.png" alt="2025 recap artwork" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+          <img src="/YEARLY_REVIEW_2025_V2_544x544.webp" alt="2025 recap artwork" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
         </div>
         {/* Text */}
         <div className="flex-1 min-w-0 sm:flex-none sm:mt-3 lg:mt-4 flex flex-col justify-center sm:justify-start">
@@ -77,21 +76,36 @@ const YouTubeCard = () => {
   );
 };
 
+const useDesktopVideo = () => {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const update = () => setEnabled(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return enabled;
+};
+
 const HoverVideoCard = () => {
+  const showVideo = useDesktopVideo();
   return (
     <div
       className="group hidden md:block absolute right-6 lg:right-16 xl:right-[95px] top-[8px] lg:top-[6px] w-[125px] lg:w-[165px] xl:w-[180px] h-[158px] lg:h-[208px] xl:h-[225px] rounded-[26px] overflow-hidden z-20 animate-hero-fade-up-delayed border border-border/45 transition-transform duration-500 hover:translate-y-1 hover:rotate-[1.8deg] hover:scale-[1.02]"
     >
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-      >
-        <source src="/Graphic_Designer_s_Portfolio_Intro_Video.mp4" type="video/mp4" />
-      </video>
+      {showVideo ? (
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+        >
+          <source src="/Graphic_Designer_s_Portfolio_Intro_Video_web.mp4" type="video/mp4" />
+        </video>
+      ) : null}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/20 to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-30" />
     </div>
   );
@@ -164,7 +178,7 @@ const HeroSection = () => {
           {/* Top collage images */}
           <div className="hidden md:grid absolute left-2 lg:left-14 xl:left-[92px] top-[16px] lg:top-[20px] z-0 grid-cols-1 gap-2 w-[220px] lg:w-[280px] xl:w-[300px] h-[130px] lg:h-[162px] xl:h-[175px] rounded-[24px] overflow-hidden animate-hero-fade-up-delayed transition-transform duration-500 hover:-rotate-[2.4deg] hover:scale-[1.03]">
             <div className="rounded-[20px] overflow-hidden">
-              <img src="/IMG_6754.png" alt="Abir with event guest" className="w-full h-full object-cover object-[center_22%] transition-transform duration-500 hover:scale-110" />
+              <img src="/IMG_6754.webp" loading="lazy" decoding="async" alt="Abir with event guest" className="w-full h-full object-cover object-[center_22%] transition-transform duration-500 hover:scale-110" />
             </div>
           </div>
 
@@ -172,7 +186,7 @@ const HeroSection = () => {
 
           {/* Headline */}
           <div className="relative z-10 flex flex-col items-center animate-hero-fade-up-slow">
-            <h1 className="text-foreground font-black text-[48px] sm:text-[76px] md:text-[116px] lg:text-[138px] xl:text-[152px] leading-[0.88] tracking-[-0.05em] text-center select-none transition-all duration-500 hover:tracking-[-0.045em]">
+            <h1 data-sr-skip className="text-foreground font-black text-[48px] sm:text-[76px] md:text-[116px] lg:text-[138px] xl:text-[152px] leading-[0.88] tracking-[-0.05em] text-center select-none transition-all duration-500 hover:tracking-[-0.045em]">
               Design
             </h1>
 
@@ -190,7 +204,7 @@ const HeroSection = () => {
                 className="hero-pill group flex items-center gap-2 sm:gap-2.5 lg:gap-5 rounded-full border border-border/55 bg-card/20 px-3.5 sm:px-5 md:px-9 lg:px-13 py-2 sm:py-2.5 lg:py-3.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] transition-all duration-400 hover:border-muted-foreground/50 hover:bg-card/35 hover:shadow-[0_16px_28px_rgba(0,0,0,0.35),inset_0_0_0_1px_rgba(255,255,255,0.08)]"
                 aria-label="Open Abir Mahanta YouTube channel"
               >
-                <span className="text-foreground font-black text-[48px] sm:text-[76px] md:text-[116px] lg:text-[138px] xl:text-[152px] leading-[0.82] tracking-[-0.05em] select-none">
+                <span data-sr-skip className="text-foreground font-black text-[48px] sm:text-[76px] md:text-[116px] lg:text-[138px] xl:text-[152px] leading-[0.82] tracking-[-0.05em] select-none">
                   Chill
                 </span>
                 <PlayButton />
@@ -209,7 +223,7 @@ const HeroSection = () => {
 
             {/* Center: Bio text */}
             <div className="flex items-center justify-center w-full md:w-auto md:-translate-y-10 lg:-translate-y-14">
-              <div className="text-center max-w-[560px] px-2 sm:px-4 md:px-0">
+              <div data-sr-skip className="text-center max-w-[560px] px-2 sm:px-4 md:px-0">
                 <p className="text-muted-foreground text-[16px] sm:text-[18px] md:text-[21px] lg:text-[24px] leading-[1.4] sm:leading-[1.32] lg:leading-[1.26] tracking-[-0.01em]">
                   Hi, I'm Abir, a designer and developer working at the intersection of visual design and product thinking.
                 </p>
@@ -222,7 +236,7 @@ const HeroSection = () => {
             {/* Right: Spiky portrait */}
             <div className="flex justify-center md:justify-end w-full md:w-auto">
               <SpikyCircle className="w-[180px] h-[180px] sm:w-[200px] sm:h-[200px] lg:w-[248px] lg:h-[248px]">
-                <img src="/Abir%20Mahanta%20-%20profiel.png" alt="Abir portrait" className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-110" />
+                <img src="/Abir%20Mahanta%20-%20profiel.webp" decoding="async" alt="Abir portrait" className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-110" />
               </SpikyCircle>
             </div>
           </div>

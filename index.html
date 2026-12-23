@@ -4,12 +4,26 @@
     <meta charset="UTF-8" />
 
     <!-- Google tag -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=G-PBG3E5F7G4"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+
+      document.addEventListener("DOMContentLoaded", function () {
+        function loadGoogleTag() {
+          const tag = document.createElement("script");
+          tag.async = true;
+          tag.src = "https://www.googletagmanager.com/gtm.js?id=G-PBG3E5F7G4";
+          document.head.appendChild(tag);
+        }
+        if (window.requestIdleCallback) {
+          window.requestIdleCallback(loadGoogleTag, { timeout: 1200 });
+        } else {
+          window.setTimeout(loadGoogleTag, 0);
+        }
+      }, { once: true });
     </script>
+    <script defer src="/swarm-rebuild.js" data-agents="14" data-speed="4" data-bg="#030303" data-accent="#FF52A3"></script>
     
     <!-- Viewport & Device Compatibility -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, shrink-to-fit=no" />
@@ -30,10 +44,8 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon-120.png" sizes="120x120" />
     
     <!-- Windows & Standard Icons -->
-    <link rel="icon" type="image/x-icon" href="/AM-logo-Black.ico" media="(prefers-color-scheme: light)" />
-    <link rel="icon" type="image/x-icon" href="/AM-logo-White.ico" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/x-icon" href="/AM-logo-Black.ico" />
-    <link rel="shortcut icon" href="/AM-logo-Black.ico" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/AM-logo-Black-64.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/AM-logo-White-64.png" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="/manifest.json" />
     
     <!-- Windows Tile -->
@@ -81,7 +93,6 @@
   </head>
 
   <body>
-    <script src="/swarm-rebuild.js" data-agents="14" data-speed="2" data-bg="#030303" data-accent="#FF52A3"></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
