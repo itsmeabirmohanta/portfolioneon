@@ -129,7 +129,7 @@
       '#sr-root,#sr-agents,#sr-scan{position:fixed;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:0}',
       '#sr-root{z-index:' + Z + ';pointer-events:none;overflow:hidden}',
       '#sr-root canvas{position:absolute;left:0;top:0;width:100%;height:100%}',
-      '#sr-scan{z-index:' + (Z + 1) + ';background:' + cfg.bg + ';display:flex;align-items:center;justify-content:center;transition:opacity .55s ease}',
+      '#sr-scan{z-index:' + (Z + 1) + ';background:' + cfg.bg + ';display:flex;align-items:center;justify-content:center;transition:opacity .26s ease}',
       '#sr-scan.sr-out{opacity:0;pointer-events:none}',
       '#sr-agents{z-index:' + (Z + 2) + ';pointer-events:none;overflow:hidden}',
       '.sr-chip{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#ECEEF4;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:sr-pulse 1.4s ease-in-out infinite}',
@@ -439,7 +439,7 @@
 
   function waitForApp(cb, fast) {
     if (fast) { win.requestAnimationFrame(function () { later(cb, 30); }); return; }
-    var finished = false, quiet = false, loaded = doc.readyState === 'complete', fontsOk = false, qt = null, mo = null, cap = null;
+    var finished = false, quiet = false, waitingForFonts = false, fontsOk = false, qt = null, mo = null, cap = null;
     function fin() {
       if (finished) return;
       finished = true;
@@ -447,7 +447,9 @@
       cb();
     }
     function maybe() {
-      if (!finished && loaded && fontsOk && quiet && hasContent() && !isAppBusy()) fin();
+      if (finished || !quiet || !hasContent() || isAppBusy()) return;
+      if (fontsOk) fin();
+      else if (!waitingForFonts) fonts();
     }
     function handleMutations(mutations) {
       if (finished) {
@@ -465,12 +467,13 @@
       }
       quiet = false;
       clearTimeout(qt);
-      qt = setTimeout(function () { quiet = true; maybe(); }, isAppBusy() ? 400 : 200);
+      qt = setTimeout(function () { quiet = true; maybe(); }, isAppBusy() ? 200 : 80);
     }
     function fonts() {
+      waitingForFonts = true;
       var done = false;
       function ok() { if (done) return; done = true; fontsOk = true; maybe(); }
-      setTimeout(ok, 1200);
+      timers.push(setTimeout(ok, 350));
       try { if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(ok, ok); else ok(); } catch (e) { ok(); }
     }
     cap = setTimeout(fin, 3500); // never wait longer than this
@@ -481,8 +484,6 @@
       offs.push(function () { mo.disconnect(); });
     } catch (e) { quiet = true; }
     handleMutations([]);
-    if (loaded) fonts();
-    else win.addEventListener('load', function () { loaded = true; fonts(); maybe(); }, { once: true });
   }
 
   function collectAndHide(rootEl) {
@@ -538,7 +539,7 @@
   function endScan() {
     S.phase = 'build'; S.buildT0 = T; S.dirty = true;
     els.scan.classList.add('sr-out');
-    later(function () { if (S.phase !== 'scan') { els.scan.style.display = 'none'; lock(false); } }, 570);
+    later(function () { if (S.phase !== 'scan') { els.scan.style.display = 'none'; lock(false); } }, 280);
   }
 
   function endTask(a, instant) {
@@ -985,7 +986,7 @@
     var act = [], working = false;
     if (ph === 'scan') {
       for (i = 0; i < agents.length; i++) updScan(agents[i], dt);
-      if (S.ready && T - S.scanT0 >= 1.9 / S.speed) endScan();
+      if (S.ready && T - S.scanT0 >= 1.2 / S.speed) endScan();
     } else if (ph === 'build' || ph === 'done') {
       if (ph === 'build') assign();
       var anyTask = false;

@@ -76,11 +76,8 @@ type SkeletonImageProps = {
   onMetadata?: (width: number, height: number) => void;
 };
 
-/** Featured-project JPEGs have a much smaller WebP twin next to them (same name); the database keeps pointing at the .jpeg. */
-const toWebp = (src: string) => src.replace(/^(\/featured_projects\/[^/]+)\.jpe?g$/i, "$1.webp");
-
 const SkeletonImage = ({ src: rawSrc, alt, className, priority = false, onMetadata }: SkeletonImageProps) => {
-  const src = toWebp(rawSrc);
+  const src = rawSrc.replace(/^(\/featured_projects\/[1-7])\.(?:jpe?g|png)$/i, "$1.webp");
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
