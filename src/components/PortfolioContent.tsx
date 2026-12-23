@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { fetchChannelVideos, fetchFeaturedProjects, fetchGalleryItems } from "@/lib/portfolio-api";
 import SectionTitle from "@/components/SectionTitle";
+import SiteVisitCounter from "@/components/SiteVisitCounter";
 
 // Far below the fold and heavy (folder animation, lightbox): load them after the first screen.
 const EventsSection = lazy(() => import("@/components/EventsSection"));
@@ -635,9 +636,10 @@ const PortfolioContent = () => {
             </div>
           </div>
 
-          <p className="relative mt-5 sm:mt-6 md:mt-7 text-[11px] md:text-[13px] text-white/58">
-            © 2026 Abir Mahanta. All rights reserved.
-          </p>
+          <div className="relative mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[11px] text-white/58 sm:mt-6 md:mt-7 md:text-[13px]">
+            <p>© 2026 Abir Mahanta. All rights reserved.</p>
+            <SiteVisitCounter />
+          </div>
         </motion.div>
       </motion.footer>
     </>

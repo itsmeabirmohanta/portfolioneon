@@ -17,6 +17,7 @@ import {
   toPrintCollectionPayload,
 } from "./db";
 import { getNeonSqlClient } from "./neon";
+import { readVisitId, recordSiteVisit } from "./site-visits";
 import { enrichChannelVideosWithYouTubeMetadata } from "./youtube";
 
 dotenv.config();
@@ -102,6 +103,21 @@ const requireSeedApiKey: express.RequestHandler = (req, res, next) => {
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
+});
+
+app.post("/api/site-visits", async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  const visitId = readVisitId(req.body);
+  if (!visitId) {
+    res.status(400).json({ message: "Invalid visit ID" });
+    return;
+  }
+
+  try {
+    res.json(await recordSiteVisit(visitId));
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get("/api/featured-projects", async (_req, res) => {
