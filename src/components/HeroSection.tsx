@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import heroCloseup from "@/assets/hero-closeup.jpg";
 
 const sectionAnchors = [
+  { id: "impact", label: "Impact" },
   { id: "featured", label: "Featured" },
   { id: "gallery", label: "Gallery" },
   { id: "contact", label: "Contact" },
@@ -62,7 +63,7 @@ const YouTubeCard = () => {
       <div className="flex sm:flex-col items-center sm:items-start gap-2 sm:gap-0">
         {/* Image */}
         <div className="relative w-[58px] h-[58px] sm:w-[98px] sm:h-[98px] lg:w-[104px] lg:h-[104px] flex-shrink-0 rounded-[10px] sm:rounded-2xl overflow-hidden border border-border/60">
-          <img src="/YEARLY_REVIEW_2025_V2_544x544.png" alt="2025 recap artwork" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+          <img src="/YEARLY_REVIEW_2025_V2_544x544.webp" alt="2025 recap artwork" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
         </div>
         {/* Text */}
         <div className="flex-1 min-w-0 sm:flex-none sm:mt-3 lg:mt-4 flex flex-col justify-center sm:justify-start">
@@ -77,21 +78,37 @@ const YouTubeCard = () => {
   );
 };
 
+/** The card is hidden below md, so only load the 6.7 MB clip where it can be seen (and motion is allowed). */
+const useDesktopVideo = () => {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const update = () => setEnabled(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return enabled;
+};
+
 const HoverVideoCard = () => {
+  const showVideo = useDesktopVideo();
   return (
     <div
       className="group hidden md:block absolute right-6 lg:right-16 xl:right-[95px] top-[8px] lg:top-[6px] w-[125px] lg:w-[165px] xl:w-[180px] h-[158px] lg:h-[208px] xl:h-[225px] rounded-[26px] overflow-hidden z-20 animate-hero-fade-up-delayed border border-border/45 transition-transform duration-500 hover:translate-y-1 hover:rotate-[1.8deg] hover:scale-[1.02]"
     >
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-      >
-        <source src="/Graphic_Designer_s_Portfolio_Intro_Video.mp4" type="video/mp4" />
-      </video>
+      {showVideo ? (
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+        >
+          <source src="/Graphic_Designer_s_Portfolio_Intro_Video_web.mp4" type="video/mp4" />
+        </video>
+      ) : null}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/20 to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-30" />
     </div>
   );
@@ -99,35 +116,44 @@ const HoverVideoCard = () => {
 
 /* ── Hero Section ── */
 const HeroSection = () => {
-  const [activeSection, setActiveSection] = useState("featured");
+  const [activeSection, setActiveSection] = useState(sectionAnchors[0].id);
 
+  // Scroll-spy: the active pill is the last section whose top has passed a line 35% down the screen.
+  // Positions are read on every scroll (not observed once), so sections that mount late (lazy-loaded) and
+  // very tall sections are both handled, and at the very bottom the last section wins.
   useEffect(() => {
-    const sections = sectionAnchors
-      .map((anchor) => document.getElementById(anchor.id))
-      .filter((section): section is HTMLElement => section !== null);
+    let frame = 0;
 
-    if (sections.length === 0) {
-      return;
-    }
+    const update = () => {
+      frame = 0;
+      const probe = window.innerHeight * 0.35;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let current = sectionAnchors[0].id;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntries = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      for (const anchor of sectionAnchors) {
+        const el = document.getElementById(anchor.id);
+        if (el && el.getBoundingClientRect().top <= probe) current = anchor.id;
+      }
+      if (atBottom) current = sectionAnchors[sectionAnchors.length - 1].id;
 
-        if (visibleEntries.length > 0) {
-          setActiveSection(visibleEntries[0].target.id);
-        }
-      },
-      { threshold: [0.25, 0.45, 0.65], rootMargin: "-30% 0px -45% 0px" },
-    );
+      setActiveSection(current);
+    };
 
-    sections.forEach((section) => observer.observe(section));
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    // lazy sections change the page height as they mount, so re-check shortly after load too
+    const settle = window.setTimeout(update, 1500);
 
     return () => {
-      sections.forEach((section) => observer.unobserve(section));
-      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.clearTimeout(settle);
+      if (frame) cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -164,7 +190,7 @@ const HeroSection = () => {
           {/* Top collage images */}
           <div className="hidden md:grid absolute left-2 lg:left-14 xl:left-[92px] top-[16px] lg:top-[20px] z-0 grid-cols-1 gap-2 w-[220px] lg:w-[280px] xl:w-[300px] h-[130px] lg:h-[162px] xl:h-[175px] rounded-[24px] overflow-hidden animate-hero-fade-up-delayed transition-transform duration-500 hover:-rotate-[2.4deg] hover:scale-[1.03]">
             <div className="rounded-[20px] overflow-hidden">
-              <img src="/IMG_6754.png" alt="Abir with event guest" className="w-full h-full object-cover object-[center_22%] transition-transform duration-500 hover:scale-110" />
+              <img src="/IMG_6754.webp" alt="Abir with event guest" className="w-full h-full object-cover object-[center_22%] transition-transform duration-500 hover:scale-110" />
             </div>
           </div>
 
@@ -222,7 +248,7 @@ const HeroSection = () => {
             {/* Right: Spiky portrait */}
             <div className="flex justify-center md:justify-end w-full md:w-auto">
               <SpikyCircle className="w-[180px] h-[180px] sm:w-[200px] sm:h-[200px] lg:w-[248px] lg:h-[248px]">
-                <img src="/Abir%20Mahanta%20-%20profiel.png" alt="Abir portrait" className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-110" />
+                <img src="/Abir%20Mahanta%20-%20profiel.webp" alt="Abir portrait" className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-110" />
               </SpikyCircle>
             </div>
           </div>

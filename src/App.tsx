@@ -7,7 +7,10 @@ import FunCursor from "@/components/FunCursor";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
-const queryClient = new QueryClient();
+// Content lives in the database: treat it as fresh for 30s, then re-check whenever the tab is focused again.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: true, refetchOnReconnect: true } },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -15,7 +18,7 @@ const App = () => (
       <FunCursor />
       <Toaster />
       <Sonner />
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Routes>
           <Route path="/" element={<Index />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

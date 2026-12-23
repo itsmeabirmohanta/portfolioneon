@@ -2,6 +2,7 @@ import { AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import HeroSection from "@/components/HeroSection";
 import PortfolioContent from "@/components/PortfolioContent";
+import ShaderBackground from "@/components/ShaderBackground";
 import SiteLoader from "@/components/SiteLoader";
 
 const Index = () => {
@@ -36,7 +37,7 @@ const Index = () => {
 
   return (
     <main className="bg-background relative min-h-screen isolate overflow-hidden">
-      <div className="site-grainy-glass-bg" aria-hidden="true" />
+      <ShaderBackground />
       <AnimatePresence>{showLoader ? <SiteLoader /> : null}</AnimatePresence>
       <div className={`relative z-10 ${showLoader ? "pointer-events-none" : ""}`}>
         <HeroSection />

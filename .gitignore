@@ -28,3 +28,6 @@ dist-ssr
 
 # Database scripts
 *.sql
+
+# Source PDFs for the print section (rendered pages live in public/print)
+source-docs/

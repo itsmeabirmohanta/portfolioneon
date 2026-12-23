@@ -586,7 +586,8 @@
     S.phase = 'done';
     S.elapsed = Math.max(0, T - S.buildT0);
     S.touring = false;
-    reduceAgentsHalf();
+    /* everything is built: send the cursors off instead of leaving them trailing the mouse */
+    dismiss();
   }
 
   function skip() {

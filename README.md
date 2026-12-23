@@ -134,6 +134,8 @@ CORS_ALLOWLIST=https://your-domain.com,https://www.your-domain.com
 
 1. Set environment variables in Netlify dashboard: DATABASE_URL and CORS_ALLOWLIST.
 
+1. Initialize the public counter once per database with `npx tsx scripts/init-site-visits.ts` using the deployment's DATABASE_URL. It starts at 90 and adds one per browsing session.
+
 1. Deploy.
 
 ## API Container Deployment (Optional)
