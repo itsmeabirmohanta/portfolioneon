@@ -127,8 +127,8 @@ const PrintMaterialsSection = () => {
                   onClick={() => setActiveSlug(c.slug)}
                   className={`shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2.5 text-[12px] sm:py-1.5 font-medium transition-colors sm:text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     selected
-                      ? "border-white bg-white text-black"
-                      : "border-white/15 bg-white/5 text-white/80 hover:border-white/30 hover:bg-white/10"
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border bg-secondary/60 text-foreground/80 hover:border-foreground/30 hover:bg-secondary"
                   }`}
                 >
                   {c.label}
@@ -138,7 +138,7 @@ const PrintMaterialsSection = () => {
           </div>
         ) : null}
 
-        <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#070707]/80 sm:rounded-[30px]">
+        <div className="relative overflow-hidden rounded-[24px] border border-border bg-card shadow-[0_18px_40px_rgba(20,18,12,0.10)] sm:rounded-[30px]">
           <FrostedFolderLookbook
             // remount on switch so each collection opens fresh, closed, with its own cover
             key={collection.slug + fingerprint(collection)}
@@ -160,18 +160,18 @@ const PrintMaterialsSection = () => {
 
         {printCollections.length > 1 ? (
           <div className="mt-4 flex items-center justify-between gap-3 sm:mt-5 sm:gap-4">
-            <p className="min-w-0 truncate text-[11px] uppercase tracking-[0.18em] text-white/50 sm:text-[12px] sm:tracking-[0.22em]" aria-live="polite">
+            <p className="min-w-0 truncate text-[11px] uppercase tracking-[0.18em] text-muted-foreground sm:text-[12px] sm:tracking-[0.22em]" aria-live="polite">
               {pad(position + 1)} / {pad(printCollections.length)}
               <span className="hidden sm:inline"> · {collection.label}</span>
             </p>
             <button
               type="button"
               onClick={() => setActiveSlug(next.slug)}
-              className="group inline-flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-5 py-3 text-[12px] sm:py-2 font-medium text-white/90 transition-colors hover:border-white/40 hover:bg-white/10 sm:text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="group inline-flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full border border-border bg-secondary/60 px-5 py-3 text-[12px] sm:py-2 font-medium text-foreground/80 transition-colors hover:border-foreground/30 hover:bg-secondary sm:text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span>
                 Check the next
-                <span className="ml-2 hidden text-white/50 sm:inline">{next.label}</span>
+                <span className="ml-2 hidden text-muted-foreground sm:inline">{next.label}</span>
               </span>
               <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>

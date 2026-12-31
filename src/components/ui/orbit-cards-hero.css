@@ -1,0 +1,180 @@
+:where(.oh *){box-sizing:border-box;margin:0;padding:0}
+/* the hero runs edge to edge; Index.tsx gives the sections below the body's side padding back */
+body:has(.oh){padding-top:0;padding-left:0;padding-right:0}
+.oh{position:relative;width:100%}
+.oh-frame{position:relative;height:calc(981px * var(--oh-s,1));overflow:hidden;background:hsl(var(--background))}
+.oh-stage{position:absolute;left:50%;top:0;width:1440px;height:981px;margin-left:-720px;transform:scale(var(--oh-s,1));transform-origin:50% 0;font-family:var(--hero-font);color:#111;-webkit-font-smoothing:antialiased;line-height:normal}
+.oh a{color:inherit;text-decoration:none}
+.oh a:focus-visible{outline:2px solid #111;outline-offset:3px}
+.oh .abs{position:absolute}
+/* soft cream fade, laid over the ring so it never ends in a hard edge */
+.oh-frame::after,.oh .scene-box::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;z-index:5;pointer-events:none;background:linear-gradient(to bottom,hsl(var(--background) / 0),hsl(var(--background)) 94%)}
+.oh .scene-box::after{display:none;height:56px}
+
+/* nav */
+.oh .logo{left:84px;top:30px;font-size:22px;font-weight:700;letter-spacing:-.035em;line-height:28px}
+.oh .menu{left:50%;transform:translateX(-50%);top:26px;height:38px;border-radius:19px;background:#fbfaf7;box-shadow:inset 0 0 0 1px #ebe9e4,0 1px 2px rgba(0,0,0,.03);display:flex;align-items:center;gap:2px;padding:0 4px}
+.oh .menu a{height:30px;padding:0 20px;border-radius:15px;display:grid;place-items:center;font-size:13.4px;font-weight:500;letter-spacing:-.01em;transition:background .25s}
+.oh .menu a:hover{background:#f1efea}
+.oh .menu a.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 10px -4px rgba(0,0,0,.1)}
+.oh .app{right:83px;top:26px;height:38px;padding:0 22px;border-radius:19px;background:#151515;color:#fff;display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500}
+.oh .app svg,.oh .btn>svg{width:14px;height:14px;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.oh .app:hover svg{transform:translate(2px,-2px)}
+.oh .app .fab{display:none}
+
+/* headline */
+.oh .h1{left:0;right:0;top:92px;text-align:center;font-family:"Newsreader Variable",Newsreader,Georgia,serif;font-variation-settings:'opsz' 72;color:#121212}
+.oh .h1 span{display:block;line-height:112px;letter-spacing:-.055em}
+.oh .h1 .l1{font-weight:500;font-size:116px}
+.oh .h1 .l2{font-style:italic;font-weight:400;font-size:112px}
+.oh .sub{left:0;right:0;top:328px;margin:0 auto;max-width:560px;text-align:center;font-size:16.5px;line-height:22px;color:#6f6e6b;letter-spacing:-.01em;text-wrap:balance}
+/* centre: portrait in its orbit of cards */
+.oh .scene{position:absolute;left:0;top:0;width:1440px;height:981px;perspective:1980px;perspective-origin:907px 747px;pointer-events:none}
+.oh .world{position:absolute;inset:0;transform-style:preserve-3d}
+.oh .man{position:absolute;left:425px;top:385px;height:590px;width:auto;max-width:none;transform:translateZ(0);-webkit-mask-image:linear-gradient(#000 80%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 80%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+.oh .ringwrap{position:absolute;left:729px;top:842px;width:0;height:0;transform-style:preserve-3d}
+.oh .orb{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(15.7deg) rotateZ(-2.8deg)}
+.oh .spin,.oh .pnl{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.oh .path{position:absolute;width:684px;height:684px;left:-342px;top:-342px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(30,30,30,.15);clip-path:inset(0 0 50% 0);transform:translateY(68px) rotateX(90deg)}
+.oh .st{position:absolute;display:block;overflow:hidden;pointer-events:auto;cursor:pointer;transition:opacity .25s;backface-visibility:hidden}
+.oh .bk .st{opacity:0;pointer-events:none}
+.oh .pn{position:relative;display:block;border-radius:14px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px rgba(30,30,30,.1)}
+.oh .pn img{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:98px;border-radius:9px;object-fit:cover;max-width:none}
+.oh .pn b{position:absolute;left:12px;top:110px;font-size:13.5px;font-weight:600;letter-spacing:-.02em;color:#151515;line-height:16px;white-space:nowrap}
+.oh .pn small{position:absolute;left:12px;top:127px;font-size:10.5px;line-height:13px;color:#6f6e6b;white-space:nowrap}
+.oh .pnl:hover .pn,.oh .pnl:focus-visible .pn{background:#151515}
+.oh .pnl:hover .pn b,.oh .pnl:focus-visible .pn b{color:#fff}
+.oh .pnl:hover .pn small,.oh .pnl:focus-visible .pn small{color:#c9c8c5}
+.oh .lines{left:0;top:0;width:1440px;height:981px;pointer-events:none;overflow:visible}
+.oh .lines path{fill:none;stroke:#cfcdc8;stroke-width:1.1}
+.oh .lines .pulse{stroke:#8f8d88;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:26 600;animation:oh-pulse 5.5s cubic-bezier(.45,0,.3,1) 2.6s infinite both}
+.oh .lines .pulse.r{animation-delay:4.4s}
+
+/* floating cards */
+.oh .card{position:absolute;background:#fdfdfc;border-radius:24px;box-shadow:0 0 0 1px rgba(0,0,0,.035),0 22px 40px -22px rgba(40,35,25,.28)}
+.oh .cardL{--r:-6deg;left:108px;top:168px;width:196px;height:262px}
+.oh .cardR{--r:8deg;left:1135px;top:262px;width:188px;height:232px}
+.oh .cardA{--r:5deg;left:300px;top:508px;width:188px;height:172px}
+.oh .cardB{--r:-5deg;left:954px;top:512px;width:188px;height:172px}
+.oh .cardP{--r:-4deg;left:104px;top:562px;width:170px;height:236px;padding:8px}
+.oh .cardL,.oh .cardR,.oh .cardA,.oh .cardB,.oh .cardP{transform:rotate(var(--r))}
+.oh .cardP img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%;border-radius:17px}
+.oh a.card{display:block;transition:translate .3s,box-shadow .3s}
+.oh a.card:hover{translate:0 -6px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 28px 44px -22px rgba(40,35,25,.38)}
+.oh .ico{position:absolute;left:24px;top:22px;width:38px;height:38px;border-radius:50%;background:#141414;color:#fff;display:grid;place-items:center}
+.oh .ico svg{width:16px;height:16px}
+.oh a.cardA h4,.oh a.cardB h4{left:24px;right:12px;top:76px}
+.oh a.cardA p,.oh a.cardB p{left:24px;top:122px}
+.oh .card .recap img{position:absolute;left:12px;top:12px;width:172px;height:172px;border-radius:15px;object-fit:cover}
+.oh .card .recap h4{left:18px;top:198px;font-size:16px;white-space:nowrap}
+.oh .card .recap p{left:18px;top:226px;font-size:12px;white-space:nowrap}
+.oh .float{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.oh .float>a,.oh .float>video{display:block;width:100%;height:100%}
+.oh .float>video{object-fit:cover}
+.oh .wave{position:absolute;left:30px;top:30px;width:34px;height:34px;border-radius:50%;background:#f0efec;display:flex;align-items:center;justify-content:center;gap:2.4px}
+.oh .wave b{width:2px;border-radius:2px;background:#151515;animation:oh-eq 1.2s ease-in-out infinite}
+.oh .wave b:nth-child(1){height:5px;animation-delay:-.2s}.oh .wave b:nth-child(2){height:11px;animation-delay:-.5s}.oh .wave b:nth-child(3){height:16px;animation-delay:-.1s}.oh .wave b:nth-child(4){height:11px;animation-delay:-.7s}.oh .wave b:nth-child(5){height:5px;animation-delay:-.35s}
+.oh .card h4{position:absolute;left:31px;top:83px;font-size:17.5px;line-height:21px;font-weight:600;letter-spacing:-.025em;white-space:pre-line}
+.oh .card p{position:absolute;left:31px;top:132px;font-size:13.5px;line-height:17px;color:#6f6e6b;white-space:pre-line}
+
+/* badge and corners */
+.oh .badge{left:1265px;top:165px;width:90px;height:90px}
+.oh .badge .spinner{width:90px;height:90px;animation:oh-spin 22s linear infinite}
+.oh .badge text{font-size:8.6px;font-weight:600;letter-spacing:.2em;fill:#232323}
+.oh .badge .star{position:absolute;left:30.5px;top:30.5px;width:29px;height:29px;fill:#141414}
+.oh .tl-line{left:84px;top:841px;width:29px;height:2px;background:#d9d7d2}
+.oh .note-l{left:84px;top:857px;font-size:16px;line-height:20px;color:#6f6e6b;white-space:pre-line}
+.oh .br-line{right:187px;top:852px;width:28px;height:2px;background:#d9d7d2}
+.oh .note-r{right:83px;top:848px;font-size:16px;line-height:20px;color:#6f6e6b;white-space:pre-line}
+
+/* motion */
+@keyframes oh-rise{from{opacity:0;translate:0 18px;filter:blur(12px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+/* no end frame, and no forwards fill on the ring: either would override the hidden back cards */
+@keyframes oh-fade{from{opacity:0}}
+@keyframes oh-pop{from{opacity:0;transform:rotate(var(--r)) translateY(24px) scale(.86)}to{opacity:1;transform:rotate(var(--r))}}
+@keyframes oh-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes oh-draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes oh-pulse{0%{stroke-dashoffset:26;opacity:0}8%,55%{opacity:1}70%,100%{stroke-dashoffset:-330;opacity:0}}
+@keyframes oh-spin{to{transform:rotate(360deg)}}
+@keyframes oh-eq{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+@keyframes oh-ringin{from{transform:translateY(60px) scale(.72)}to{transform:none}}
+
+.oh .in-nav{animation:oh-fade .8s ease .1s both}
+.oh .h1 .l1{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) .25s both}
+.oh .h1 .l2{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) .42s both}
+.oh .sub{animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) .62s both}
+.oh .man{animation:oh-rise 1.4s cubic-bezier(.2,.8,.2,1) .45s both}
+.oh .ringwrap{animation:oh-ringin 1.8s cubic-bezier(.2,.8,.2,1) .7s both}
+.oh .st,.oh .path{animation:oh-fade 1.2s ease .9s backwards}
+.oh .cardL{animation:oh-pop 1.1s cubic-bezier(.2,1.25,.35,1) .9s both}
+.oh .cardA{animation:oh-pop 1.1s cubic-bezier(.2,1.25,.35,1) 1s both}
+.oh .cardB{animation:oh-pop 1.1s cubic-bezier(.2,1.25,.35,1) 1.1s both}
+.oh .cardR{animation:oh-pop 1.1s cubic-bezier(.2,1.25,.35,1) 1.2s both}
+.oh .cardP{animation:oh-pop 1.1s cubic-bezier(.2,1.25,.35,1) 1.3s both}
+.oh .cardL .float{animation:oh-float 6s ease-in-out 2.2s infinite}
+.oh .cardR .float{animation:oh-float 6.8s ease-in-out 2.6s infinite}
+.oh .lines .base{stroke-dasharray:var(--len);animation:oh-draw 1.3s cubic-bezier(.5,0,.2,1) 1.5s both}
+.oh .badge,.oh .corner{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) 1.2s both}
+
+/* phones, tablets and small windows: a normal column, with only the portrait and ring scaled */
+@media (max-width:1199px){
+  .oh-frame{height:auto}
+  .oh-frame::after{display:none}
+  .oh .scene-box::after{display:block}
+  .oh-stage{position:static;width:auto;height:auto;margin:0;transform:none;display:flex;flex-direction:column;align-items:center}
+  .oh .abs{position:static}
+  .oh .logo{margin-top:20px}
+  .oh .menu{order:-1;transform:none;margin-top:16px;order:0}
+  .oh .menu a{height:40px;padding:0 14px}
+  .oh .menu{height:48px;border-radius:24px}
+  .oh .menu a{border-radius:20px}
+  .oh .app{margin-top:12px;height:44px}
+  .oh .h1{margin-top:28px}
+  .oh .h1 span{line-height:1}
+  .oh .h1 .l1,.oh .h1 .l2{font-size:clamp(64px,19vw,122px)}
+  .oh .sub{margin-top:16px;padding:0 24px}
+  .oh .lines,.oh .badge,.oh .tl-line,.oh .br-line{display:none}
+  /* the ring is scaled down here: a bigger title, and no second line that would be unreadably small */
+  .oh .pn b{top:113px;font-size:18px;line-height:24px}
+  .oh .pn small{display:none}
+  .oh .scene-box{position:relative;align-self:stretch;overflow:hidden;height:calc(606px * var(--oh-m,.5));margin-top:8px}
+  .oh .scene{left:50%;margin-left:calc(-729px * var(--oh-m,.5));top:calc(-375px * var(--oh-m,.5));transform:scale(var(--oh-m,.5));transform-origin:0 0}
+  .oh .cards{flex-wrap:wrap;display:flex;justify-content:center;gap:16px;padding:20px 12px 12px;width:100%}
+  .oh .card{position:relative;left:auto;top:auto;flex:0 1 calc(50% - 8px);max-width:196px;width:auto;height:200px}
+  .oh .card.cardA,.oh .card.cardB{height:168px}
+  .oh .card.cardL{height:auto;aspect-ratio:196/262}
+  .oh .card .recap img{width:calc(100% - 24px);height:auto;aspect-ratio:1}
+  .oh .card .recap h4{top:auto;bottom:32px;left:14px;font-size:13.5px}
+  .oh .card .recap p{top:auto;bottom:12px;left:14px;font-size:10.5px}
+  .oh .card h4{left:18px;right:8px;font-size:15px}
+  .oh .card p{left:18px;top:136px;font-size:12px}
+  .oh .wave{left:18px}
+  .oh .note-l,.oh .note-r{width:auto;text-align:center;white-space:normal;margin:4px 16px 0;font-size:14px}
+  .oh .note-r{margin-bottom:12px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .oh *{animation:none!important;transition:none!important}
+  .oh .lines .pulse{display:none}
+}
+
+/* the intro build animation (swarm-rebuild.js) skips the ring; keep it out of sight until the build ends */
+html.sr-lock .oh .ringwrap{visibility:hidden}
+
+/* phones: tighter top so the whole head is on the first screen, and Resume floats at the side */
+@media (max-width:767px){
+  .oh .logo{margin-top:14px}
+  .oh .menu{margin-top:10px}
+  .oh .h1{margin-top:14px}
+  .oh .h1 .l1,.oh .h1 .l2{font-size:clamp(56px,17vw,122px)}
+  .oh .sub{margin-top:10px}
+  .oh .scene-box{margin-top:4px}
+  .oh .app{position:fixed;top:auto;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;width:48px;height:48px;margin:0;padding:0;border-radius:50%;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+  .oh .app span,.oh .app .arr{display:none}
+  .oh .app .fab{display:block;width:20px;height:20px}
+}
+
+/* phones have no intro video, so that card would only repeat "Watch on YouTube" */
+@media (max-width:767px){
+  .oh .card.cardR{display:none}
+}

@@ -17,11 +17,11 @@ const SectionTitle = ({ label, aside }: SectionTitleProps) => (
     transition={{ duration: 0.65, ease: motionEase }}
     className="mb-6 flex items-end justify-between gap-6 sm:mb-8 md:mb-10 lg:mb-12"
   >
-    <p className="text-foreground text-[20px] sm:text-[28px] md:text-[44px] lg:text-[52px] leading-[1] sm:leading-[0.95] md:leading-[0.88] tracking-[-0.045em] font-black">
+    <p className="font-display text-foreground text-[30px] sm:text-[40px] md:text-[52px] lg:text-[64px] leading-[1] tracking-[-0.025em] font-medium">
       {label}
     </p>
     {aside ? (
-      <p className="hidden pb-1 text-right font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground/70 md:block lg:pb-2">
+      <p className="hidden pb-1 text-right font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground md:block lg:pb-2">
         {aside}
       </p>
     ) : null}

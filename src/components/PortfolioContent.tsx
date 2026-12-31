@@ -191,28 +191,28 @@ const PortfolioContent = () => {
         {isFeaturedLoading ? (
           <div className="space-y-4 md:space-y-5">
             {/* Hero skeleton */}
-            <div className="relative overflow-hidden flex flex-col md:flex-row rounded-[22px] sm:rounded-[26px] border border-white/10 bg-[#0a0a0a] min-h-[420px] md:h-[480px]">
+            <div className="relative overflow-hidden flex flex-col md:flex-row rounded-[22px] sm:rounded-[26px] border border-border bg-card min-h-[420px] md:h-[480px]">
               <div className="w-full md:w-3/5 lg:w-[66%] h-[280px] md:h-full relative bg-secondary/20">
                 <div className="absolute inset-0 animate-skeleton-shimmer" />
               </div>
               <div className="w-full md:w-2/5 lg:w-[34%] p-6 sm:p-8 md:p-10 flex flex-col justify-center space-y-4">
-                <div className="h-3 w-28 rounded-full bg-white/10" />
-                <div className="h-8 sm:h-10 w-3/4 rounded-lg bg-white/10" />
-                <div className="h-4 w-full rounded-md bg-white/8" />
-                <div className="h-4 w-2/3 rounded-md bg-white/8" />
+                <div className="h-3 w-28 rounded-full bg-secondary/60" />
+                <div className="h-8 sm:h-10 w-3/4 rounded-lg bg-secondary/60" />
+                <div className="h-4 w-full rounded-md bg-secondary/60" />
+                <div className="h-4 w-2/3 rounded-md bg-secondary/60" />
               </div>
             </div>
             {/* Grid skeletons */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
               {[0, 1].map((i) => (
-                <div key={i} className="relative flex flex-col overflow-hidden rounded-[20px] border border-white/10 bg-[#0a0a0a]">
+                <div key={i} className="relative flex flex-col overflow-hidden rounded-[20px] border border-border bg-card">
                   <div className="w-full h-[220px] sm:h-[240px] relative bg-secondary/20">
                     <div className="absolute inset-0 animate-skeleton-shimmer" />
                   </div>
                   <div className="p-5 flex flex-col space-y-3">
-                    <div className="h-5 w-2/3 rounded-md bg-white/10" />
-                    <div className="h-3 w-full rounded-sm bg-white/5" />
-                    <div className="h-3 w-3/4 rounded-sm bg-white/5" />
+                    <div className="h-5 w-2/3 rounded-md bg-secondary/60" />
+                    <div className="h-3 w-full rounded-sm bg-secondary/60" />
+                    <div className="h-3 w-3/4 rounded-sm bg-secondary/60" />
                   </div>
                 </div>
               ))}
@@ -236,7 +236,7 @@ const PortfolioContent = () => {
               variants={cardReveal}
               custom={0}
               key={featuredProjects[0].id}
-              className="group flex flex-col md:flex-row overflow-hidden rounded-[20px] sm:rounded-[24px] md:rounded-[28px] border border-white/10 bg-[#0a0a0a] transition-all duration-500 hover:border-white/20 hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)]"
+              className="group flex flex-col md:flex-row overflow-hidden rounded-[20px] sm:rounded-[24px] md:rounded-[28px] border border-border bg-card transition-all duration-500 hover:border-foreground/30 hover:shadow-[0_18px_40px_rgba(20,18,12,0.10)]"
             >
               {/* Image half */}
               <div className="relative w-full md:w-[60%] lg:w-[66%] h-[280px] sm:h-[360px] md:h-auto overflow-hidden">
@@ -263,14 +263,14 @@ const PortfolioContent = () => {
               </div>
 
               {/* Text half */}
-              <div className="w-full md:w-[40%] lg:w-[34%] flex flex-col justify-center p-6 sm:p-8 md:p-8 lg:p-10 xl:p-12 border-t md:border-t-0 md:border-l border-white/10 bg-[#0d0d0d] relative">
+              <div className="w-full md:w-[40%] lg:w-[34%] flex flex-col justify-center p-6 sm:p-8 md:p-8 lg:p-10 xl:p-12 border-t md:border-t-0 md:border-l border-border bg-card relative">
                 {/* Soft glow in corner */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl rounded-full pointer-events-none" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/60 blur-3xl rounded-full pointer-events-none" />
                 
-                <h3 className="text-white text-[24px] xs:text-[28px] sm:text-[32px] lg:text-[40px] leading-[1.05] tracking-[-0.03em] font-black">
+                <h3 className="text-foreground text-[24px] xs:text-[28px] sm:text-[32px] lg:text-[40px] leading-[1.05] tracking-[-0.03em] font-black">
                   {featuredProjects[0].title}
                 </h3>
-                <p className="mt-3 sm:mt-4 text-white/65 text-[13px] sm:text-[14px] lg:text-[15px] leading-[1.6] line-clamp-4">
+                <p className="mt-3 sm:mt-4 text-muted-foreground text-[13px] sm:text-[14px] lg:text-[15px] leading-[1.6] line-clamp-4">
                   {featuredProjects[0].description}
                 </p>
 
@@ -280,7 +280,7 @@ const PortfolioContent = () => {
                     href={featuredProjects[0].prototypeUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[44px] sm:min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/90 bg-white px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-semibold text-black transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 active:scale-95 hover:shadow-[0_8px_20px_rgba(0,0,0,0.6)]"
+                    className="inline-flex min-h-[44px] sm:min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-foreground bg-foreground px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-semibold text-background transition-all duration-300 hover:-translate-y-0.5 hover:bg-foreground/85 active:scale-95 hover:shadow-[0_18px_40px_rgba(20,18,12,0.10)]"
                   >
                     View prototype
                     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
@@ -292,7 +292,7 @@ const PortfolioContent = () => {
                       href={featuredProjects[0].caseStudyUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[44px] sm:min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-medium text-white transition-colors active:scale-95"
+                      className="inline-flex min-h-[44px] sm:min-h-[38px] lg:min-h-[42px] items-center gap-1.5 rounded-full border border-border bg-secondary/60 hover:bg-secondary px-4 sm:px-5 py-2 text-[13px] lg:text-[14px] font-medium text-foreground transition-colors active:scale-95"
                     >
                       Case study
                     </a>
@@ -315,10 +315,10 @@ const PortfolioContent = () => {
                       variants={cardReveal}
                       custom={displayIndex}
                       key={project.id}
-                      className="group flex flex-col overflow-hidden rounded-[18px] sm:rounded-[22px] md:rounded-[24px] border border-white/10 bg-[#0a0a0a] transition-all duration-400 hover:-translate-y-[3px] hover:border-white/20 hover:shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
+                      className="group flex flex-col overflow-hidden rounded-[18px] sm:rounded-[22px] md:rounded-[24px] border border-border bg-card transition-all duration-400 hover:-translate-y-[3px] hover:border-foreground/30 hover:shadow-[0_18px_40px_rgba(20,18,12,0.10)]"
                     >
                       {/* Image Top Half */}
-                      <div className="relative h-[200px] sm:h-[220px] md:h-[250px] w-full overflow-hidden border-b border-white/5">
+                      <div className="relative h-[200px] sm:h-[220px] md:h-[250px] w-full overflow-hidden border-b border-border">
                         <SkeletonImage
                           src={project.image}
                           alt={project.title}
@@ -341,14 +341,14 @@ const PortfolioContent = () => {
                       </div>
 
                       {/* Text Bottom Half */}
-                      <div className="flex flex-col flex-1 p-4 sm:p-5 md:p-6 bg-[#0d0d0d] relative">
+                      <div className="flex flex-col flex-1 p-4 sm:p-5 md:p-6 bg-card relative">
                         {/* Soft subtle highlight layer on hover */}
-                        <div className="absolute inset-0 bg-white/[0.02] opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none" />
+                        <div className="absolute inset-0 bg-secondary/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none" />
                         
-                        <h3 className="text-white text-[19px] sm:text-[21px] md:text-[23px] leading-[1.1] tracking-[-0.025em] font-black z-10">
+                        <h3 className="text-foreground text-[19px] sm:text-[21px] md:text-[23px] leading-[1.1] tracking-[-0.025em] font-black z-10">
                           {project.title}
                         </h3>
-                        <p className="mt-1.5 sm:mt-2 text-white/60 text-[12px] sm:text-[13px] leading-[1.5] line-clamp-2 z-10">
+                        <p className="mt-1.5 sm:mt-2 text-muted-foreground text-[12px] sm:text-[13px] leading-[1.5] line-clamp-2 z-10">
                           {project.description}
                         </p>
 
@@ -358,7 +358,7 @@ const PortfolioContent = () => {
                               href={project.prototypeUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1 rounded-full border border-white/75 bg-white px-3.5 py-1.5 text-[11px] sm:text-[12px] font-medium text-black transition-all duration-300 active:scale-95 hover:bg-white/90 hover:shadow-[0_6px_16px_rgba(0,0,0,0.5)]"
+                              className="inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1 rounded-full border border-foreground bg-foreground px-3.5 py-1.5 text-[11px] sm:text-[12px] font-medium text-background transition-all duration-300 active:scale-95 hover:bg-foreground/85 hover:shadow-[0_18px_40px_rgba(20,18,12,0.10)]"
                             >
                               Prototype
                               <svg viewBox="0 0 16 16" className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
@@ -370,7 +370,7 @@ const PortfolioContent = () => {
                                 href={project.caseStudyUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex min-h-[40px] sm:min-h-[34px] items-center rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] sm:text-[12px] text-white transition-colors active:scale-95 hover:bg-white/10 hover:border-white/20"
+                                className="inline-flex min-h-[40px] sm:min-h-[34px] items-center rounded-full border border-border bg-secondary/60 px-3.5 py-1.5 text-[11px] sm:text-[12px] text-foreground transition-colors active:scale-95 hover:bg-secondary hover:border-foreground/30"
                               >
                                 Case study
                               </a>
@@ -409,11 +409,11 @@ const PortfolioContent = () => {
         {isVideosLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6" aria-label="Loading videos" role="status">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="rounded-[18px] sm:rounded-[22px] border border-border/55 bg-card/18 p-3 sm:p-4">
+              <div key={i} className="rounded-[18px] sm:rounded-[22px] border border-border/55 bg-card p-3 sm:p-4">
                 <div className="relative aspect-video overflow-hidden rounded-[14px] bg-secondary/20">
                   <div className="absolute inset-0 animate-skeleton-shimmer" />
                 </div>
-                <div className="mt-3 h-[88px] rounded-[12px] bg-black/20" />
+                <div className="mt-3 h-[88px] rounded-[12px] bg-background" />
                 <div className="mt-3 h-[34px]" />
               </div>
             ))}
@@ -436,7 +436,7 @@ const PortfolioContent = () => {
               variants={cardReveal}
               custom={index}
               key={video.id}
-              className="group relative overflow-hidden rounded-[18px] sm:rounded-[22px] border border-border/55 bg-card/18 p-3 sm:p-4 transition-all duration-400 hover:-translate-y-1 hover:border-border/80 hover:bg-card/30 hover:shadow-[0_20px_36px_rgba(0,0,0,0.34)]"
+              className="group relative overflow-hidden rounded-[18px] sm:rounded-[22px] border border-border/55 bg-card p-3 sm:p-4 transition-all duration-400 hover:-translate-y-1 hover:border-border/80 hover:bg-card hover:shadow-[0_18px_40px_rgba(20,18,12,0.10)]"
             >
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_0%,rgba(255,255,255,0.08),transparent_52%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
@@ -476,7 +476,7 @@ const PortfolioContent = () => {
                 )}
               </div>
 
-              <div className="relative mt-3 min-w-0 rounded-[12px] border border-border/45 bg-black/20 px-3 py-2.5 sm:px-3.5 sm:py-3">
+              <div className="relative mt-3 min-w-0 rounded-[12px] border border-border/45 bg-background px-3 py-2.5 sm:px-3.5 sm:py-3">
                 <h4 className="text-foreground text-[15px] sm:text-[16px] leading-[1.35] font-semibold tracking-[-0.01em] break-words whitespace-normal">
                   {video.title}
                 </h4>
@@ -545,29 +545,26 @@ const PortfolioContent = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.35 }}
           transition={{ duration: 0.6, ease: motionEase }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] md:rounded-[34px] border border-white/15 bg-[linear-gradient(145deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)),linear-gradient(180deg,rgba(0,0,0,0.76),rgba(0,0,0,0.9))] p-4 sm:p-6 md:p-8 lg:p-10 backdrop-blur-xl"
+          className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] md:rounded-[34px] border border-border bg-card p-4 shadow-[0_18px_40px_rgba(20,18,12,0.10)] sm:p-6 md:p-8 lg:p-10"
         >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(255,255,255,0.14)_0,transparent_42%),radial-gradient(circle_at_80%_72%,rgba(255,255,255,0.08)_0,transparent_40%)]" />
-          <div className="pointer-events-none absolute inset-0 opacity-30 mix-blend-screen bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.24)_0.7px,transparent_0.9px)] bg-[size:3px_3px]" />
-
           <div className="relative grid gap-4 sm:gap-5 md:gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-7 rounded-[18px] sm:rounded-[22px] border border-white/15 bg-white/[0.03] p-4 sm:p-5 md:p-6 lg:p-7">
-              <p className="inline-flex w-full sm:w-auto items-center justify-center text-center rounded-full border border-white/20 bg-black/35 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] md:text-[11px] leading-tight uppercase tracking-[0.14em] sm:tracking-[0.18em] text-white/80">
+            <div className="lg:col-span-7 rounded-[18px] sm:rounded-[22px] border border-border bg-secondary/60 p-4 sm:p-5 md:p-6 lg:p-7">
+              <p className="inline-flex w-full sm:w-auto items-center justify-center text-center rounded-full border border-border bg-background px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] md:text-[11px] leading-tight uppercase tracking-[0.14em] sm:tracking-[0.18em] text-foreground/80">
                 Available for freelance + full-time
               </p>
 
-              <h3 className="mt-4 text-foreground text-[25px] sm:text-[34px] md:text-[42px] lg:text-[52px] leading-[0.94] tracking-[-0.045em] font-black text-balance">
+              <h3 className="mt-4 font-display text-foreground text-[29px] sm:text-[38px] md:text-[46px] lg:text-[56px] leading-[1] tracking-[-0.025em] font-medium text-balance">
                 Have an idea? Let's turn it into a visual story people remember.
               </h3>
 
-              <p className="mt-3.5 max-w-[56ch] text-[14px] sm:text-[15px] md:text-[17px] leading-[1.45] text-white/74">
+              <p className="mt-3.5 max-w-[56ch] text-[14px] sm:text-[15px] md:text-[17px] leading-[1.45] text-foreground/80">
                 Share the brief, timeline, and platform. I will reply quickly with a practical direction and a clean execution plan.
               </p>
 
               <div className="mt-5 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 max-w-[560px]">
                 <a
                   href="mailto:abirmediagroup@gmail.com"
-                  className="inline-flex w-full items-center justify-center rounded-full border border-white/80 bg-white px-5 py-3 text-[14px] md:text-[15px] font-semibold text-black transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-[0_12px_24px_rgba(0,0,0,0.34)]"
+                  className="inline-flex w-full items-center justify-center rounded-full border border-foreground bg-foreground px-5 py-3 text-[14px] md:text-[15px] font-semibold text-background transition-all duration-300 hover:-translate-y-0.5 hover:bg-foreground/85 hover:shadow-[0_18px_40px_rgba(20,18,12,0.10)]"
                 >
                   Start a project
                 </a>
@@ -575,25 +572,25 @@ const PortfolioContent = () => {
                   href="https://drive.google.com/file/d/1USv0bAengy-b4OSz7_ZfTzFXlPB0VtV1/view?usp=sharing"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex w-full items-center justify-center rounded-full border border-white/30 bg-white/[0.05] px-5 py-3 text-[14px] md:text-[15px] text-white transition-colors hover:border-white/55 hover:bg-white/[0.12]"
+                  className="inline-flex w-full items-center justify-center rounded-full border border-border bg-secondary/60 px-5 py-3 text-[14px] md:text-[15px] text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary"
                 >
                   View resume
                 </a>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] sm:text-[12px] tracking-[0.04em] text-white/70">
-                <span className="rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-center">Branding</span>
-                <span className="rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-center">Social Creative</span>
-                <span className="rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-center col-span-2 sm:col-span-1">UI/UX Systems</span>
+              <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] sm:text-[12px] tracking-[0.04em] text-foreground/80">
+                <span className="rounded-full border border-border bg-background px-3 py-1.5 text-center">Branding</span>
+                <span className="rounded-full border border-border bg-background px-3 py-1.5 text-center">Social Creative</span>
+                <span className="rounded-full border border-border bg-background px-3 py-1.5 text-center col-span-2 sm:col-span-1">UI/UX Systems</span>
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-[18px] sm:rounded-[22px] border border-white/15 bg-black/35 p-4 sm:p-5 md:p-6 backdrop-blur-md">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-white/70">Connect</p>
+            <div className="lg:col-span-5 rounded-[18px] sm:rounded-[22px] border border-border bg-background p-4 sm:p-5 md:p-6 backdrop-blur-md">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-foreground/80">Connect</p>
               <div className="mt-3 grid grid-cols-1 gap-2.5 text-[14px] md:text-[15px]">
                 <a
                   href="mailto:abirmediagroup@gmail.com"
-                  className="rounded-[12px] border border-white/20 bg-white/[0.04] px-3.5 py-3 text-white transition-colors hover:border-white/45 hover:bg-white/[0.1] break-words"
+                  className="rounded-[12px] border border-border bg-secondary/60 px-3.5 py-3 text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary break-words"
                 >
                   abirmediagroup@gmail.com
                 </a>
@@ -601,7 +598,7 @@ const PortfolioContent = () => {
                   href="https://www.linkedin.com/in/itsmeabirmohanta"
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-[12px] border border-white/20 bg-white/[0.04] px-3.5 py-3 text-white/85 transition-colors hover:border-white/45 hover:bg-white/[0.1] hover:text-white"
+                  className="rounded-[12px] border border-border bg-secondary/60 px-3.5 py-3 text-foreground/80 transition-colors hover:border-foreground/30 hover:bg-secondary hover:text-foreground"
                 >
                   LinkedIn
                 </a>
@@ -609,31 +606,31 @@ const PortfolioContent = () => {
                   href="https://abirmohanta.super.site/"
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-[12px] border border-white/20 bg-white/[0.04] px-3.5 py-3 text-white/85 transition-colors hover:border-white/45 hover:bg-white/[0.1] hover:text-white"
+                  className="rounded-[12px] border border-border bg-secondary/60 px-3.5 py-3 text-foreground/80 transition-colors hover:border-foreground/30 hover:bg-secondary hover:text-foreground"
                 >
                   Portfolio archive
                 </a>
               </div>
 
-              <div className="mt-4 sm:mt-5 rounded-[14px] border border-white/15 bg-black/45 px-3.5 py-3">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-white/60">Response window</p>
-                <p className="mt-1.5 text-[14px] sm:text-[15px] text-white">Usually within 24 hours</p>
+              <div className="mt-4 sm:mt-5 rounded-[14px] border border-border bg-background px-3.5 py-3">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Response window</p>
+                <p className="mt-1.5 text-[14px] sm:text-[15px] text-foreground">Usually within 24 hours</p>
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <div className="rounded-[12px] border border-white/15 bg-black/30 px-3 py-2.5">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-white/60">Location</p>
-                  <p className="mt-1 text-[13px] text-white/85">India</p>
+                <div className="rounded-[12px] border border-border bg-background px-3 py-2.5">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Location</p>
+                  <p className="mt-1 text-[13px] text-foreground/80">India</p>
                 </div>
-                <div className="rounded-[12px] border border-white/15 bg-black/30 px-3 py-2.5">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-white/60">Timezone</p>
-                  <p className="mt-1 text-[13px] text-white/85">IST (UTC+5:30)</p>
+                <div className="rounded-[12px] border border-border bg-background px-3 py-2.5">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Timezone</p>
+                  <p className="mt-1 text-[13px] text-foreground/80">IST (UTC+5:30)</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="relative mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[11px] text-white/58 sm:mt-6 md:mt-7 md:text-[13px]">
+          <div className="relative mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[11px] text-muted-foreground sm:mt-6 md:mt-7 md:text-[13px]">
             <p>© 2026 Abir Mahanta. All rights reserved.</p>
             <SiteVisitCounter />
           </div>

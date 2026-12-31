@@ -916,7 +916,7 @@ const GF_CSS = `
   --gf-stack: 15px;
   --gf-focus: hsl(var(--accent, 330 100% 65%));
   --gf-ink: #141416;
-  --gf-ink-soft: rgba(20, 20, 22, .55);
+  --gf-ink-soft: rgba(20, 20, 22, .68);
   position: relative;
   display: inline-block;
   flex: none;

@@ -45,8 +45,8 @@ const ACTION_LABEL: Record<MediaItem["type"], string> = {
 const FilePreview = ({ item }: { item: MediaItem }) => {
   const still = item.thumbnail ?? (item.type === "image" ? item.src : undefined);
   return (
-    <div className="flex w-full items-center gap-3 rounded-[16px] border border-white/12 bg-white/[0.06] p-2.5 text-left shadow-[0_14px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl">
-      <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-white/15 bg-[linear-gradient(145deg,rgba(255,79,163,0.35),rgba(10,10,10,0.9))]">
+    <div className="flex w-full items-center gap-3 rounded-[16px] border border-border bg-secondary/60 p-2.5 text-left shadow-[0_18px_40px_rgba(20,18,12,0.10)] backdrop-blur-xl">
+      <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-border bg-[linear-gradient(145deg,rgba(255,79,163,0.35),rgba(255,255,255,0.9))]">
         {still ? <img src={still} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} /> : null}
         <span className="relative inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md">
           <Play className="h-3 w-3 fill-current" />
@@ -55,13 +55,13 @@ const FilePreview = ({ item }: { item: MediaItem }) => {
       <span className="min-w-0 flex-1">
         <span className="flex items-center justify-between gap-2">
           <span className="truncate text-[10px] uppercase tracking-[0.16em] text-accent">{item.meta}</span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-white/45">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             {ACTION_LABEL[item.type]} <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </span>
-        <span className="block truncate text-[13px] font-semibold tracking-tight text-white">{item.title}</span>
+        <span className="block truncate text-[13px] font-semibold tracking-tight text-foreground">{item.title}</span>
         {item.description ? (
-          <span className="line-clamp-2 block text-[12px] leading-snug text-white/65">{item.description}</span>
+          <span className="line-clamp-2 block text-[12px] leading-snug text-muted-foreground">{item.description}</span>
         ) : null}
       </span>
     </div>
@@ -130,7 +130,7 @@ const EventsSection = () => {
                 key={fingerprint(event)}
                 label={event.title}
                 meta={`${event.year} · ${event.media.length} ${event.media.length === 1 ? "file" : "files"}`}
-                tone={event.tone}
+                tone="light"
                 art={event.art}
                 seed={event.seed}
                 files={folderFiles[i]}

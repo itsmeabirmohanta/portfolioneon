@@ -16,6 +16,8 @@
  *   data-bg      scan screen colour - match your site's background
  *   data-accent  selection / guide colour (default #3D8BFF)
  *   data-once    "session" | "forever" - only play once per session / ever
+ *                (add ?intro to the URL to see it again)
+ *   data-auto    build the whole page unattended, scroll back to the top, then leave
  *   data-sr-skip put on any element (and its children) to leave it alone
  *   data-sr-logo put on your logo; it is cloned into the scan screen
  *   data-sr-replay put on any button; clicking it replays the build
@@ -54,6 +56,7 @@
     if (ds.once === 'session') { seen = win.sessionStorage.getItem(onceKey) === '1'; if (!seen) win.sessionStorage.setItem(onceKey, '1'); }
     else if (ds.once === 'forever') { seen = win.localStorage.getItem(onceKey) === '1'; if (!seen) win.localStorage.setItem(onceKey, '1'); }
   } catch (e) {}
+  if (/[?&]intro\b/.test(win.location.search)) seen = false;
   if (reduce || seen) { win.SwarmRebuild = NOOP_API; return; }
 
   /* ---------- helpers ---------- */
@@ -92,7 +95,8 @@
     speed: (sp0 === 1 || sp0 === 4) ? sp0 : 2,
     line: clamp(parseFloat(ds.line) || 0.88, 0.2, 1.2),
     bg: safeColor(ds.bg, '#000'),
-    accent: safeColor(ds.accent, '#3D8BFF')
+    accent: safeColor(ds.accent, '#3D8BFF'),
+    auto: ds.auto !== undefined
   };
   if (win.innerWidth < 640) cfg.agents = Math.min(cfg.agents, 8);
 
@@ -106,7 +110,7 @@
   var S = {
     phase: 'scan', speed: cfg.speed, layers: [], queue: [], ready: false, skipWanted: false,
     touring: false, tourAcc: 0, locked: true, doneCount: 0, scanT0: 0, buildT0: 0, elapsed: 0,
-    dirty: true, lastEval: -9, guide: 0, lastWork: -9, scanCount: 0, drawn: false, leaveT: 0, dead: false
+    dirty: true, wantAuto: cfg.auto, auto: false, homeT: 0, bottomT: 0, lastH: 0, lastEval: -9, guide: 0, lastWork: -9, scanCount: 0, drawn: false, leaveT: 0, dead: false
   };
   var W = win.innerWidth, H = win.innerHeight, T = 0, lastTs = 0, raf = 0;
   var timers = [], offs = [], agents = [], framePool = [], els = {}, ctx = null, dpr = 1;
@@ -538,6 +542,7 @@
 
   function endScan() {
     S.phase = 'build'; S.buildT0 = T; S.dirty = true;
+    if (S.wantAuto) { S.wantAuto = false; S.auto = S.touring = true; S.homeT = S.bottomT = 0; }
     els.scan.classList.add('sr-out');
     later(function () { if (S.phase !== 'scan') { els.scan.style.display = 'none'; lock(false); } }, 280);
   }
@@ -595,9 +600,9 @@
     if (S.dead) return;
     if (S.phase === 'scan' && !S.ready) { S.skipWanted = true; return; }
     if (S.phase !== 'scan' && S.phase !== 'build') return;
-    S.touring = false;
+    S.wantAuto = S.auto = S.touring = false;
     finishEverything();
-    if (S.phase === 'scan') endScan();
+    if (S.phase === 'scan') { endScan(); S.auto = S.touring = false; }
     setDone();
   }
 
@@ -633,13 +638,54 @@
   function setSpeed(n) { n = +n; if (n === 1 || n === 2 || n === 4) S.speed = n; }
   function tour() {
     if (S.phase === 'done') { replay(); return; }
-    if (S.phase === 'build' && !S.locked) S.touring = !S.touring;
+    if (S.phase === 'build' && !S.locked) { S.auto = false; S.touring = !S.touring; }
+  }
+
+  /* ---------- unattended intro ---------- */
+  function atBottom() {
+    return (win.pageYOffset || 0) + H >= root.scrollHeight - 2;
+  }
+  function toTop(behavior) {
+    try { win.scrollTo({ top: 0, behavior: behavior }); } catch (e) { win.scrollTo(0, 0); }
+  }
+  // scroll to the end, wait for the page to stop growing, go back up, then leave
+  function autoStep() {
+    if (S.locked) return;
+    if (S.homeT) {
+      var late = T - S.homeT > 2.5;
+      if ((win.pageYOffset || 0) > 2 && !late) return;
+      if (late) toTop('instant');
+      S.auto = false;
+      finishEverything(); // anything that mounted on the way up
+      setDone();
+      return;
+    }
+    if (!atBottom()) { S.touring = true; S.bottomT = 0; return; }
+    if (!S.bottomT || root.scrollHeight !== S.lastH) { S.bottomT = T; S.lastH = root.scrollHeight; }
+    var idle = T - S.bottomT;
+    if ((idle > 0.6 && S.doneCount >= S.layers.length) || idle > 3) {
+      finishEverything();
+      S.touring = false;
+      S.homeT = T;
+      toTop('smooth');
+    }
+  }
+  // the visitor scrolled, tapped or typed during the intro: finish at once and leave them where they are
+  function takeOver(e) {
+    if (S.auto && !(e && e.target && els.hud.contains(e.target))) skip();
+  }
+  // the close button and Escape also go back to the hero
+  function dismissIntro() {
+    var auto = S.auto;
+    skip();
+    if (auto) toTop('smooth');
   }
 
   /* ---------- trigger evaluation ---------- */
   function evaluate() {
     S.lastEval = T; S.dirty = false;
-    var lim = H * cfg.line, fin = [], layers = S.layers, i, L, r;
+    // at the very end nothing can scroll any higher, so everything on screen counts
+    var lim = atBottom() ? H + 1 : H * cfg.line, fin = [], layers = S.layers, i, L, r;
     for (i = 0; i < layers.length; i++) {
       L = layers[i];
       if (L.state !== 0) continue;
@@ -1004,9 +1050,10 @@
       }
       if (ph === 'build') {
         if (S.touring) {
-          S.tourAcc += 240 * S.speed * dt;
+          // the intro keeps a steady pace (about 14s for any page); what scrolls past is completed at once
+          S.tourAcc += (S.auto ? Math.max(600, root.scrollHeight / 14) : 240 * S.speed) * dt;
           var whole = Math.floor(S.tourAcc);
-          if (pendingCount() < 0.6 * agents.length && whole >= 1) {
+          if ((S.auto || pendingCount() < 0.6 * agents.length) && whole >= 1) {
             S.tourAcc -= whole;
             var de = doc.documentElement;
             if ((win.pageYOffset || 0) + H >= Math.max(de.scrollHeight, doc.body ? doc.body.scrollHeight : 0) - 2) S.touring = false;
@@ -1015,7 +1062,8 @@
         }
         var anyLeft = false;
         for (i = 0; i < agents.length; i++) if (agents[i].task) { anyLeft = true; break; }
-        if (S.doneCount >= S.layers.length && !anyLeft) {
+        if (S.auto) autoStep();
+        else if (S.doneCount >= S.layers.length && !anyLeft) {
           setDone();
         }
       }
@@ -1090,12 +1138,14 @@
       if (S.locked && (win.pageYOffset || win.pageXOffset)) win.scrollTo(0, 0);
     }, { passive: true });
     on(win, 'resize', function () { W = win.innerWidth; H = win.innerHeight; sizeCanvas(); S.dirty = true; }, { passive: true });
-    on(win, 'wheel', function (e) { if (S.locked) e.preventDefault(); else if (S.touring) S.touring = false; }, { passive: false });
+    on(win, 'wheel', function (e) { if (S.locked) e.preventDefault(); else { takeOver(e); S.touring = false; } }, { passive: false });
     on(win, 'touchmove', function (e) { if (S.locked && e.cancelable) e.preventDefault(); }, { passive: false });
-    on(win, 'touchstart', function () { if (!S.locked) S.touring = false; }, { passive: true });
+    on(win, 'touchstart', function (e) { if (!S.locked && !els.hud.contains(e.target)) { takeOver(e); S.touring = false; } }, { passive: true });
+    on(win, 'pointerdown', takeOver, { capture: true, passive: true });
     on(doc, 'keydown', function (e) {
-      if (e.key === 'Escape') { skip(); return; }
-      if (SCROLL_KEYS[e.key]) { if (S.locked) e.preventDefault(); else S.touring = false; }
+      if (e.key === 'Escape') { dismissIntro(); return; }
+      if (e.key === 'Tab' && !S.locked) takeOver(e);
+      if (SCROLL_KEYS[e.key]) { if (S.locked) e.preventDefault(); else { takeOver(e); S.touring = false; } }
     });
     on(doc, 'click', function (e) {
       var t = e.target, r = t && t.closest ? t.closest('[data-sr-replay]') : null;
@@ -1103,7 +1153,7 @@
     });
     on(els.tourB, 'click', function () { tour(); });
     on(els.spdB, 'click', function () { setSpeed(S.speed === 1 ? 2 : S.speed === 2 ? 4 : 1); });
-    on(els.xB, 'click', function () { if (S.phase === 'done') dismiss(); else skip(); });
+    on(els.xB, 'click', function () { if (S.phase === 'done') dismiss(); else dismissIntro(); });
     // if React throws because it lost track of a node, restore everything at once
     on(win, 'error', function (ev) {
       var m = (ev && ev.message) || '';

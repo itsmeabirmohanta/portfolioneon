@@ -50,7 +50,7 @@ const DesignGallery = ({ items }: DesignGalleryProps) => {
               type="button"
               onClick={() => setViewIndex(i)}
               aria-label={`Open ${item.title} larger`}
-              className="group relative block w-full cursor-zoom-in overflow-hidden rounded-[14px] border border-white/10 bg-white/[0.04] text-left transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-1 hover:border-white/30 hover:shadow-[0_22px_44px_rgba(0,0,0,0.5)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:rounded-[18px]"
+              className="group relative block w-full cursor-zoom-in overflow-hidden rounded-[14px] border border-border bg-secondary/60 text-left transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-1 hover:border-foreground/30 hover:shadow-[0_18px_40px_rgba(20,18,12,0.10)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:rounded-[18px]"
             >
               <img
                 src={item.image}
@@ -70,7 +70,7 @@ const DesignGallery = ({ items }: DesignGalleryProps) => {
                     {item.year ? <p className="text-[11px] text-white/60">{item.year}</p> : null}
                   </div>
                   <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-accent"
+                    className="theme-dark h-4 w-4 shrink-0 text-accent"
                     aria-hidden="true"
                   />
                 </div>
